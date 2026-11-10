@@ -14,7 +14,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        // application.yml không còn khoá mặc định; test tự cấp khoá riêng (chỉ dùng trong test).
+        "bfn.security.jwt.secret=test-only-secret-0123456789-abcdefghijklmnop"
+})
 @AutoConfigureTestRestTemplate
 @Testcontainers
 class BfnApplicationIT {

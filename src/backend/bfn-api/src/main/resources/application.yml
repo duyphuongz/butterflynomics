@@ -16,9 +16,9 @@ spring:
 bfn:
   security:
     jwt:
-      # Khoá ký token (HS256), tối thiểu 32 byte. Giá trị mặc định CHỈ để chạy local.
-      # Khi triển khai thật phải đặt biến môi trường BFN_JWT_SECRET.
-      secret: ${BFN_JWT_SECRET:dev-only-secret-khong-dung-o-production-0123456789}
+      # Khoá ký token (HS256), tối thiểu 32 byte. Bắt buộc đặt biến môi trường BFN_JWT_SECRET.
+      # Không có giá trị mặc định: thiếu biến thì ứng dụng không khởi động.
+      secret: ${BFN_JWT_SECRET}
       expires-in-seconds: 3600
 
 management:

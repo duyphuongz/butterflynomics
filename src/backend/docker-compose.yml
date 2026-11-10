@@ -25,6 +25,7 @@ services:
     environment:
       # Trong container, localhost là chính container; DB nằm ở dịch vụ "postgres"
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bfn_db
+      # CHỈ để chạy local: khoá dev này công khai trong repo. Khi triển khai thật phải đặt BFN_JWT_SECRET riêng.
       BFN_JWT_SECRET: ${BFN_JWT_SECRET:-dev-only-secret-khong-dung-o-production-0123456789}
     ports:
       - "8080:8080"
