@@ -12,6 +12,7 @@ public enum ErrorCode {
 
     // 401
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED),
 
     // 403
     ACCOUNT_DISABLED(HttpStatus.FORBIDDEN),

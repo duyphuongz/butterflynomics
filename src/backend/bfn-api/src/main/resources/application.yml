@@ -19,7 +19,8 @@ bfn:
       # Khoá ký token (HS256), tối thiểu 32 byte. Bắt buộc đặt biến môi trường BFN_JWT_SECRET.
       # Không có giá trị mặc định: thiếu biến thì ứng dụng không khởi động.
       secret: ${BFN_JWT_SECRET}
-      expires-in-seconds: 3600
+      access-expires-in-seconds: 1800      # 30 phút
+      refresh-expires-in-seconds: 1209600  # 14 ngày
 
 management:
   endpoints:

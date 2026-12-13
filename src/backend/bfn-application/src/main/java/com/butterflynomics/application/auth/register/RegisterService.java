@@ -1,6 +1,7 @@
 package com.butterflynomics.application.auth.register;
 
 import com.butterflynomics.application.auth.AccessToken;
+import com.butterflynomics.application.auth.AuthTokens;
 import com.butterflynomics.application.auth.PasswordHasher;
 import com.butterflynomics.application.auth.TokenIssuer;
 import com.butterflynomics.application.auth.exceptions.EmailAlreadyUsedException;
@@ -26,7 +27,7 @@ public class RegisterService implements RegisterUseCase {
     }
 
     @Override
-    public AccessToken register(RegisterCommand command) {
+    public AuthTokens register(RegisterCommand command) {
         RawPassword rawPassword = new RawPassword(command.password());
         RawPassword confirmPassword = new RawPassword(command.confirmPassword());
 

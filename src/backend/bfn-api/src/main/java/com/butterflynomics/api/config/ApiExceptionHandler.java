@@ -20,6 +20,7 @@ import com.butterflynomics.api.common.ErrorCode;
 import com.butterflynomics.api.common.FieldIssue;
 import com.butterflynomics.application.auth.exceptions.EmailAlreadyUsedException;
 import com.butterflynomics.application.auth.exceptions.InvalidCredentialsException;
+import com.butterflynomics.application.auth.exceptions.InvalidRefreshTokenException;
 import com.butterflynomics.application.auth.exceptions.InvalidRegisterException;
 import com.butterflynomics.application.auth.exceptions.UserNotFoundException;
 import com.butterflynomics.domain.user.ConfirmPasswordNotMatchedException;
@@ -54,6 +55,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidPasswordException.class)
     ResponseEntity<ApiResponse<Void>> invalidPassword(RuntimeException ex) {
         return ApiResponse.error(ErrorCode.INVALID_PASSWORD, ex.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    ResponseEntity<ApiResponse<Void>> invalidRefreshToken(InvalidRefreshTokenException ex) {
+        return ApiResponse.error(ErrorCode.INVALID_REFRESH_TOKEN, ex.getMessage(), List.of());
     }
 
     @ExceptionHandler(ConfirmPasswordNotMatchedException.class)

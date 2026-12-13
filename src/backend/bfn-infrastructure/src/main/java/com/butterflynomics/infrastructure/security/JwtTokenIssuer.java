@@ -1,6 +1,8 @@
+
 package com.butterflynomics.infrastructure.security;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -11,32 +13,59 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
 import com.butterflynomics.application.auth.AccessToken;
+import com.butterflynomics.application.auth.AuthTokens;
+import com.butterflynomics.application.auth.RefreshToken;
 import com.butterflynomics.application.auth.TokenIssuer;
 import com.butterflynomics.domain.user.User;
 
 @Component
 class JwtTokenIssuer implements TokenIssuer {
-    private final JwtEncoder jwtEncoder;
-    private final long expiresInSeconds;
+    private static final String ISSUER = "butterflynomics";
 
-    JwtTokenIssuer(JwtEncoder jwtEncoder, @Value("${bfn.security.jwt.expires-in-seconds}") long expiresInSeconds) {
+    private final JwtEncoder jwtEncoder;
+    private final long accessExpiresInSeconds;
+    private final long refreshExpiresInSeconds;
+
+    JwtTokenIssuer(JwtEncoder jwtEncoder,
+            @Value("${bfn.security.jwt.access-expires-in-seconds}") long accessExpiresInSeconds,
+            @Value("${bfn.security.jwt.refresh-expires-in-seconds}") long refreshExpiresInSeconds) {
         this.jwtEncoder = jwtEncoder;
-        this.expiresInSeconds = expiresInSeconds;
+        this.accessExpiresInSeconds = accessExpiresInSeconds;
+        this.refreshExpiresInSeconds = refreshExpiresInSeconds;
     }
 
     @Override
-    public AccessToken issue(User user) {
+    public AuthTokens issue(User user) {
         Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder().issuer("butterflynomics")
-                .subject(user.getId().toString())
-                .claim("email", user.getEmail().value())
-                .issuedAt(now)
-                .expiresAt(now.plusSeconds(expiresInSeconds))
-                .build();
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        String subject = user.getId().toString();
 
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new AccessToken(token, expiresInSeconds);
+        JwtClaimsSet accessClaims = JwtClaimsSet.builder()
+                .issuer(ISSUER)
+                .id(UUID.randomUUID().toString()) // jti: mã riêng của từng token
+                .subject(subject)
+                .claim("email", user.getEmail().value())
+                .claim(TokenTypeValidator.CLAIM, TokenTypeValidator.ACCESS)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(accessExpiresInSeconds))
+                .build();
+
+        // Refresh token mang ít thông tin nhất có thể: không cần email
+        JwtClaimsSet refreshClaims = JwtClaimsSet.builder()
+                .issuer(ISSUER)
+                .id(UUID.randomUUID().toString())
+                .subject(subject)
+                .claim(TokenTypeValidator.CLAIM, TokenTypeValidator.REFRESH)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(refreshExpiresInSeconds))
+                .build();
+
+        return new AuthTokens(
+                new AccessToken(encode(accessClaims), accessExpiresInSeconds),
+                new RefreshToken(encode(refreshClaims), refreshExpiresInSeconds));
     }
 
+    private String encode(JwtClaimsSet claims) {
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
 }

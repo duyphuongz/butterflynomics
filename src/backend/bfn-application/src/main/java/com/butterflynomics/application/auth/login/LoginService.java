@@ -1,6 +1,7 @@
 package com.butterflynomics.application.auth.login;
 
 import com.butterflynomics.application.auth.AccessToken;
+import com.butterflynomics.application.auth.AuthTokens;
 import com.butterflynomics.application.auth.PasswordHasher;
 import com.butterflynomics.application.auth.TokenIssuer;
 import com.butterflynomics.application.auth.exceptions.InvalidCredentialsException;
@@ -31,7 +32,7 @@ public class LoginService implements LoginUseCase {
     // Đầu ra: AccessToken
     // Logic: kiểm tra password
     @Override
-    public AccessToken login(LoginCommand command) {
+    public AuthTokens login(LoginCommand command) {
         Email email;
         try {
             email = new Email(command.email()); // không cần triển khai kiểm tra nghiệp vụ phức tạp vì Value Object làm

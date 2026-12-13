@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
@@ -40,11 +41,20 @@ class JwtConfig {
         return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey));
     }
 
-    /** bfn-api dùng bean này để kiểm tra token ở các request sau đăng nhập. */
+    /**
+     * bfn-api dùng bean này để kiểm tra token ở mọi request sau đăng nhập. Chỉ nhận
+     * access token.
+     */
     @Bean
     JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-        return NimbusJwtDecoder.withSecretKey(jwtSecretKey)
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
+        // Giữ bộ mặc định (exp, nbf, header typ) rồi cộng thêm luật token_type.
+        // Chỉ truyền mỗi TokenTypeValidator thì decoder mất kiểm tra exp.
+
+        decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(
+                new TokenTypeValidator(TokenTypeValidator.ACCESS)));
+        return decoder;
     }
 }
