@@ -1,4 +1,4 @@
-package com.butterflynomics.infrastructure.securtity;
+package com.butterflynomics.infrastructure.security;
 
 import java.nio.charset.StandardCharsets;
 
