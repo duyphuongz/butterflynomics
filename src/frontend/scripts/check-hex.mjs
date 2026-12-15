@@ -28,7 +28,10 @@ function check(file) {
   text.split('\n').forEach((line, i) => {
     const code = line.replace(/^\s*\/\/.*$/, '').replace(/(^|[^:])\/\/.*$/, '$1')
     if (allowAppVars && appVar.test(code)) return
-    if (hex.test(code)) bad.push(`${file}:${i + 1}: ${line.trim()}`)
+    // Selector thuộc tính khớp giá trị mặc định của recharts (vd [stroke='#ccc']): chỉ để tìm phần tử, không tô màu.
+    const withoutAttrSelectors = code.replace(/\[(?:stroke|fill)=['"]#[0-9a-fA-F]{3,8}['"]\]/g, '')
+    if (!hex.test(withoutAttrSelectors)) return
+    bad.push(`${file}:${i + 1}: ${line.trim()}`)
   })
 }
 

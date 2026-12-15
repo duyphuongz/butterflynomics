@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Sản phẩm",
+    "links": [
+      ["Giới thiệu", "#top"],
+      ["Cách hoạt động", "#cach-hoat-dong"],
+      ["Phạm vi", "#pham-vi"],
+      ["Bắt đầu", "#bat-dau"]
+    ]
+  },
+  {
+    "title": "Sự kiện",
+    "links": [
+      ["Thuế nhập khẩu", "#thue"],
+      ["Lãi suất", "#lai-suat"],
+      ["Kiểm soát xuất khẩu", "#xuat-khau"]
+    ]
+  },
+  {
+    "title": "Phân tích",
+    "links": [
+      ["Bản phân tích mẫu", "#bao-cao"],
+      ["Đối chiếu nguồn", "#nguon"],
+      ["Thay đổi giả định", "#kich-ban"],
+      ["Nguyên tắc", "#nguyen-tac"]
+    ]
+  }
+]

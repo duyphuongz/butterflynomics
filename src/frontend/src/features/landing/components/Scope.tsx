@@ -14,7 +14,7 @@ export function Scope() {
           <h2 id="scope-title" className="h1 m-0">
             {scope.title}
           </h2>
-          <p className="body m-0 text-muted">{scope.lead}</p>
+          <p className="body m-0 text-ink-muted">{scope.lead}</p>
         </div>
         <dl
           className={`${ruleTop} m-0 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-ds-5`}
@@ -24,7 +24,7 @@ export function Scope() {
               <dt className="bn-label">{i.term}</dt>
               <dd className={`m-0 mt-ds-1 ${i.mono ? 'data-lg' : 'body-strong'}`}>
                 {i.value}
-                {'note' in i && <span className="body text-muted">{i.note}</span>}
+                {'note' in i && <span className="body text-ink-muted">{i.note}</span>}
               </dd>
             </div>
           ))}

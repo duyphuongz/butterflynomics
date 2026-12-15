@@ -1,0 +1,25 @@
+[
+  {
+    "title": "Product",
+    "links": [
+      ["How it works", "#cach-hoat-dong", "Trace the effects of economic news."],
+      ["Sample analysis", "#bao-cao", "Compare four companies in a single scenario."],
+      ["Coverage", "#pham-vi", "Explore the planned event categories and market."]
+    ]
+  },
+  {
+    "title": "Events",
+    "links": [
+      ["Import tariffs", "#thue", "How costs rise when goods cross borders."],
+      ["Export controls", "#xuat-khau", "What happens when supplies are restricted?"],
+      ["Interest rates", "#lai-suat", "How do borrowing costs change?"]
+    ]
+  },
+  {
+    "title": "Method",
+    "links": [
+      ["Evidence", "#nguyen-tac", "Find the source passage behind a claim."],
+      ["Limitations", "#gioi-han", "Understand how to use the results."]
+    ]
+  }
+]

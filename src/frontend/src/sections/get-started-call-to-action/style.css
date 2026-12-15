@@ -1,0 +1,221 @@
+@scope (.get-started-call-to-action-root) {
+  :scope {
+    isolation: isolate;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  :scope {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--sans);
+  }
+  .get-started {
+    position: relative;
+    overflow: clip;
+    background: var(--panel);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pattern {
+    position: relative;
+    flex: none;
+    width: 2159px;
+    height: 78.015625px;
+  }
+  .pattern img {
+    filter: var(--pattern-filter);
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .pattern-bottom {
+    transform: rotate(-180deg);
+  }
+  .cta-content {
+    width: 100%;
+    padding: 60px 40px;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cta-inner {
+    width: 816px;
+    max-width: 100%;
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+  .cta-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 100%;
+    width: 599px;
+    text-align: center;
+  }
+  h2 {
+    font-family: var(--display);
+    font-size: 58px;
+    font-weight: 400;
+    line-height: 64px;
+    letter-spacing: -1.74px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  h2 span {
+    color: var(--quiet);
+  }
+  p {
+    font-size: 20px;
+    line-height: 30px;
+    font-weight: 400;
+    margin: 0;
+    color: var(--foreground);
+  }
+  .cta-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+  .button {
+    height: 36px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 14px;
+    white-space: nowrap;
+    position: relative;
+    transition:
+      background-color 0.7s
+        linear(
+          0,
+          0.043 2.1%,
+          0.138 4.7%,
+          0.246 6.6%,
+          0.353 9.6%,
+          0.448 11.6%,
+          0.53 14.3%,
+          0.603 16.7%,
+          0.716 21.1%,
+          0.84 30.6%,
+          0.935 42.9%,
+          0.98 57.1%,
+          0.991 71.4%,
+          1
+        ),
+      color 0.7s
+        linear(
+          0,
+          0.043 2.1%,
+          0.138 4.7%,
+          0.246 6.6%,
+          0.353 9.6%,
+          0.448 11.6%,
+          0.53 14.3%,
+          0.603 16.7%,
+          0.716 21.1%,
+          0.84 30.6%,
+          0.935 42.9%,
+          0.98 57.1%,
+          0.991 71.4%,
+          1
+        ),
+      border-color 0.7s ease-out;
+  }
+  .button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid;
+    border-color: inherit;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  .secondary {
+    background: var(--background);
+    color: var(--foreground);
+    border-color: var(--foreground);
+  }
+  .secondary:hover {
+    color: var(--link);
+    border-color: var(--primary);
+  }
+  .button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  @media (min-width: 2560px) {
+    .pattern {
+      width: 100vw;
+    }
+  }
+  @media (max-width: 1079px) {
+    .pattern {
+      width: 1328.3077px;
+      height: 47.984375px;
+    }
+    .cta-content {
+      padding: 40px 20px;
+    }
+    .cta-inner {
+      gap: 40px;
+    }
+    .cta-copy {
+      width: 100%;
+      gap: 16px;
+    }
+    h2 {
+      font-size: 42px;
+      line-height: 48px;
+      letter-spacing: -1.26px;
+      white-space: normal;
+    }
+    p {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 410px) {
+    .cta-actions .button {
+      font-size: 13px;
+      padding: 0 12px;
+    }
+    .cta-copy h2 {
+      font-size: 34px;
+      line-height: 40px;
+    }
+  }
+}

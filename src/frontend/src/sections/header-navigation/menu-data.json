@@ -1,0 +1,25 @@
+[
+  {
+    "title": "Sản phẩm",
+    "links": [
+      ["Cách hoạt động", "#cach-hoat-dong", "Lần theo tác động từ một tin kinh tế."],
+      ["Bản phân tích mẫu", "#bao-cao", "So sánh bốn doanh nghiệp trong cùng một kịch bản."],
+      ["Phạm vi", "#pham-vi", "Xem các nhóm sự kiện và thị trường dự kiến."]
+    ]
+  },
+  {
+    "title": "Sự kiện",
+    "links": [
+      ["Thuế nhập khẩu", "#thue", "Chi phí tăng khi hàng hóa qua biên giới."],
+      ["Kiểm soát xuất khẩu", "#xuat-khau", "Điều gì xảy ra khi nguồn cung bị hạn chế?"],
+      ["Lãi suất", "#lai-suat", "Chi phí vay thay đổi ra sao?"]
+    ]
+  },
+  {
+    "title": "Phương pháp",
+    "links": [
+      ["Bằng chứng", "#nguyen-tac", "Tìm đoạn tài liệu đứng sau nhận định."],
+      ["Giới hạn", "#gioi-han", "Hiểu phạm vi sử dụng của kết quả."]
+    ]
+  }
+]

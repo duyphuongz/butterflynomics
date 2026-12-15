@@ -1,67 +1,103 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { Button, Input, Notice } from '@/components/common'
-import { nav } from '@/config/siteContent'
-import { signup } from '@/features/auth/content'
-import { mockSignup } from '@/features/auth/services/mockAuth'
+import { Button } from '@/components/ui/button'
+import { AuthFailure } from '@/features/auth/components/AuthFailure'
+import { AuthField } from '@/features/auth/components/AuthField'
+import { getAuthContent, type signup } from '@/features/auth/content'
 import { PasswordStrength } from '@/features/auth/components/PasswordStrength'
-import { emailError, missingPasswordRules } from '@/features/auth/validation'
+import { signUp } from '@/features/auth/session/sessionStore'
+import {
+  emailIssue,
+  formatMissingRules,
+  missingPasswordRuleKeys,
+  type PasswordRule,
+} from '@/features/auth/validation'
+import { useLanguage } from '@/hooks/useLanguage'
+import { errorCode } from '@/services/api/errors'
 
-type Errors = { email?: string; password?: string; confirm?: string }
-type Result = 'success' | 'taken' | null
+type Field = 'email' | 'password' | 'confirm'
+type ErrorKey = Exclude<keyof typeof signup.errors, 'passwordWeak'>
+type Errors = Partial<Record<Field, ErrorKey | PasswordRule[]>>
 
+/** Lỗi backend gắn được vào một ô thì hiện dưới ô đó; còn lại hiện thông báo chung. */
+const FIELD_ERRORS: Record<string, { field: Field; message: ErrorKey }> = {
+  EMAIL_ALREADY_USED: { field: 'email', message: 'emailTaken' },
+  INVALID_EMAIL: { field: 'email', message: 'emailInvalid' },
+  INVALID_PASSWORD: { field: 'password', message: 'passwordRejected' },
+  PASSWORD_CONFIRMATION_MISMATCH: { field: 'confirm', message: 'confirmMismatch' },
+}
+
+/** Đăng ký thành công thì GuestOnly chuyển sang workspace, form không tự chuyển trang. */
 export function SignupForm() {
+  const language = useLanguage()
+  const { signup } = getAuthContent(language)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<Result>(null)
+  const [failure, setFailure] = useState<'network' | 'unknown' | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const confirmRef = useRef<HTMLInputElement>(null)
 
+  function messageFor(field: Field) {
+    const error = errors[field]
+    if (!error) return undefined
+    if (!Array.isArray(error)) return signup.errors[error]
+    return `${signup.errors.passwordWeak}${formatMissingRules(error, language)}.`
+  }
+
+  /** Chỉ gọi trong event handler: không đọc ref.current lúc render (lint react-hooks/refs). */
+  const focusField = (field: Field) =>
+    ({ email: emailRef, password: passwordRef, confirm: confirmRef })[field].current?.focus()
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const value = email.trim()
-    const next: Errors = { email: emailError(value) }
-    const missing = missingPasswordRules(password)
-    if (!password) next.password = signup.errors.passwordEmpty
-    else if (missing.length) next.password = `${signup.errors.passwordWeak}${missing.join(', ')}.`
-    if (!confirm) next.confirm = signup.errors.confirmEmpty
-    else if (password && confirm !== password) next.confirm = signup.errors.confirmMismatch
+    const next: Errors = { email: emailIssue(value) }
+    const missing = missingPasswordRuleKeys(password)
+    if (!password) next.password = 'passwordEmpty'
+    else if (missing.length) next.password = missing
+    if (!confirm) next.confirm = 'confirmEmpty'
+    else if (password && confirm !== password) next.confirm = 'confirmMismatch'
     setErrors(next)
-    setResult(null)
-    if (next.email) return emailRef.current?.focus()
-    if (next.password) return passwordRef.current?.focus()
-    if (next.confirm) return confirmRef.current?.focus()
+    setFailure(null)
+    const firstInvalid = (['email', 'password', 'confirm'] as const).find((f) => next[f])
+    if (firstInvalid) return focusField(firstInvalid)
 
     setBusy(true)
-    const ok = await mockSignup(value)
-    setBusy(false)
-    setResult(ok ? 'success' : 'taken')
+    try {
+      await signUp(value, password, confirm)
+    } catch (error) {
+      const code = errorCode(error)
+      const fieldError = FIELD_ERRORS[code]
+      if (fieldError) {
+        setErrors({ [fieldError.field]: fieldError.message })
+        focusField(fieldError.field)
+      } else {
+        setFailure(code === 'NETWORK' ? 'network' : 'unknown')
+      }
+      setBusy(false)
+    }
   }
 
   return (
-    <form
-      aria-label={signup.formLabel}
-      noValidate
-      onSubmit={onSubmit}
-      className="flex flex-col gap-ds-4"
-    >
-      <Input
+    <form aria-label={signup.formLabel} noValidate onSubmit={onSubmit} className="grid gap-4">
+      <AuthField
         label={signup.email}
+        placeholder={signup.emailPlaceholder}
         type="email"
         name="email"
         autoComplete="email"
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        error={errors.email}
+        error={messageFor('email')}
         inputRef={emailRef}
       />
-      <Input
+      <AuthField
         label={signup.password}
+        placeholder={signup.passwordPlaceholder}
         type="password"
         name="password"
         autoComplete="new-password"
@@ -70,12 +106,13 @@ export function SignupForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         hint={signup.passwordHint}
-        error={errors.password}
+        error={messageFor('password')}
         inputRef={passwordRef}
       />
       <PasswordStrength value={password} />
-      <Input
+      <AuthField
         label={signup.confirm}
+        placeholder={signup.passwordPlaceholder}
         type="password"
         name="confirm"
         autoComplete="new-password"
@@ -83,26 +120,19 @@ export function SignupForm() {
         maxLength={72}
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
-        error={errors.confirm}
+        error={messageFor('confirm')}
         inputRef={confirmRef}
       />
-      <Button type="submit" variant="primary" aria-busy={busy || undefined} disabled={busy}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        aria-busy={busy || undefined}
+        disabled={busy}
+      >
         {signup.submit}
       </Button>
-      {result === 'success' && (
-        <Notice role="status" title={signup.successTitle}>
-          {signup.successBody}{' '}
-          <Link className="bn-link" to={nav.login.href}>
-            {signup.successLink}
-          </Link>
-          .
-        </Notice>
-      )}
-      {result === 'taken' && (
-        <Notice role="status" title={signup.takenTitle}>
-          {signup.takenBody}
-        </Notice>
-      )}
+      {failure && <AuthFailure title={signup.failTitle} message={signup[failure]} />}
     </form>
   )
 }

@@ -1,6 +1,7 @@
 // Copy và dữ liệu minh họa riêng của landing. Chữ dùng chung toàn site nằm ở config/siteContent.ts.
-// Copy lấy nguyên văn từ docs/design/landing-reference.body.html; placeholder đã thay theo prompt 001.
+// Nội dung chữ của trang chủ.
 
+import type { Language } from '@/hooks/useLanguage'
 import type { Evidence, GraphEdge, GraphNode, ReportRow, Rich } from '@/types/content.types'
 
 export const hero = {
@@ -77,6 +78,9 @@ export const report = {
   ] as Rich,
   sampleNote: '◆ Số liệu trong bảng là ví dụ minh họa cho giao diện.',
   caption: 'Bị ảnh hưởng bởi thuế linh kiện bán dẫn',
+  directionLabels: { positive: 'Có lợi', negative: 'Bất lợi', speculative: 'Suy đoán' },
+  openEvidence: 'Mở bằng chứng',
+  evidenceLabel: 'Bằng chứng',
   columns: {
     company: 'Doanh nghiệp',
     channel: 'Kênh truyền dẫn',
@@ -129,6 +133,8 @@ export const cta = {
 // ---- Dữ liệu minh họa -------------------------------------------------------
 
 const ILLUSTRATIVE = 'Đoạn trích minh họa cho giao diện, không phải trích dẫn thật.'
+const sampleMonth = '01/2026'
+const sampleDate = `${sampleMonth} (minh họa)`
 
 export const evidence: Evidence[] = [
   {
@@ -136,56 +142,56 @@ export const evidence: Evidence[] = [
     code: '[1]',
     quote: `${ILLUSTRATIVE} Nội dung nói về nhu cầu thay thế linh kiện nhập khẩu bằng sản xuất trong nước.`,
     source: 'Tài liệu minh họa 1, phần chuỗi cung ứng',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e2',
     code: '[2]',
     quote: `${ILLUSTRATIVE} Nội dung nói về chi phí đầu vào tăng sau khi áp thuế linh kiện.`,
     source: 'Tài liệu minh họa 2, phần chi phí đầu vào',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e3',
     code: '[3]',
     quote: `${ILLUSTRATIVE} Nội dung nói về giá bán lẻ tăng và nhu cầu giảm.`,
     source: 'Tài liệu minh họa 3, phần bán lẻ',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e4',
     code: '[4]',
     quote: `${ILLUSTRATIVE} Liên kết thực thể yếu: tên nhà cung cấp chỉ khớp một phần.`,
     source: 'Tài liệu minh họa 4, phần nhà cung cấp',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e5',
     code: '[5]',
     quote: `${ILLUSTRATIVE} Nội dung nói về nhóm hàng điện tử tiêu dùng chịu thuế mới.`,
     source: 'Tài liệu minh họa 5, danh mục hàng hóa',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e6',
     code: '[6]',
     quote: `${ILLUSTRATIVE} Nội dung nói về kênh bán lẻ điện máy nhập thiết bị đã gắn linh kiện chịu thuế.`,
     source: 'Tài liệu minh họa 6, danh mục hàng hóa',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e7',
     code: '[7]',
     quote: `${ILLUSTRATIVE} Nội dung nói về ngành sản xuất chip trong nước thuộc đối tượng được thay thế hàng nhập.`,
     source: 'Tài liệu minh họa 7, danh mục hàng hóa',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
   {
     id: 'e8',
     code: '[8]',
     quote: `${ILLUSTRATIVE} Nội dung nói về thiết bị công nghiệp, liên hệ với sự kiện còn mờ.`,
     source: 'Tài liệu minh họa 8, danh mục hàng hóa',
-    date: '01/2026 (minh họa)',
+    date: sampleDate,
   },
 ]
 
@@ -273,3 +279,136 @@ export const reportRows: ReportRow[] = [
     evidenceId: 'e4',
   },
 ]
+
+// Chỉ đổi phần chữ theo mã định danh. Bảng, đồ thị và hình minh họa dùng chung số liệu.
+const vi = { hero, graph, reportRows, evidence, report }
+
+const companiesEn: Record<string, Pick<ReportRow, 'company' | 'channel'>> = {
+  CTYC: { company: 'Chip Foundry C', channel: 'Domestic alternatives to imports' },
+  CTYA: { company: 'Device Assembler A', channel: 'Higher input costs' },
+  CTYB: { company: 'Retail Chain B', channel: 'Higher prices, lower demand' },
+  CTYD: { company: 'Supplier D', channel: 'Weak supplier match' },
+}
+
+const nodesEn: Record<string, string> = {
+  ev: 'US imposes new tariffs on imported chip components',
+  s1: 'Consumer electronics',
+  s2: 'Electronics retail',
+  s3: 'Domestic chip production',
+  s4: 'Industrial equipment',
+  c1: companiesEn.CTYA.company,
+  c2: companiesEn.CTYB.company,
+  c3: companiesEn.CTYC.company,
+  c4: companiesEn.CTYD.company,
+}
+
+const evidenceEn: Record<string, Pick<Evidence, 'quote' | 'source'>> = {
+  e1: {
+    quote: 'Domestic production could replace imported components.',
+    source: 'Sample document 1, supply chain section',
+  },
+  e2: {
+    quote: 'Tariffs on components raise input costs.',
+    source: 'Sample document 2, input costs section',
+  },
+  e3: {
+    quote: 'Retail prices rise and demand falls.',
+    source: 'Sample document 3, retail section',
+  },
+  e4: {
+    quote: 'The link is uncertain because the supplier name matches only in part.',
+    source: 'Sample document 4, suppliers section',
+  },
+  e5: {
+    quote: 'The new tariffs apply to consumer electronics.',
+    source: 'Sample document 5, product list',
+  },
+  e6: {
+    quote: 'Electronics retailers import devices that contain components subject to tariffs.',
+    source: 'Sample document 6, product list',
+  },
+  e7: {
+    quote: 'Domestic chipmakers could supply alternatives to imported components.',
+    source: 'Sample document 7, product list',
+  },
+  e8: {
+    quote: 'The link between industrial equipment and the new tariffs remains unclear.',
+    source: 'Sample document 8, product list',
+  },
+}
+
+const en: typeof vi = {
+  hero: {
+    label: 'GraphRAG for US economic news',
+    title: 'One economic headline. A chain of effects.',
+    lead: 'Butterflynomics traces how tariffs, interest rates or sanctions affect industries and companies, with evidence for each link.',
+    slogan: hero.slogan,
+    form: {
+      ariaLabel: 'Analyze an article',
+      label: 'Paste an article link or text',
+      placeholder: 'https://… or paste the article text',
+      submit: 'Analyze',
+      hint: 'For English articles about the US market. Estimated analysis time is 30–60 seconds.',
+      noticeTitle: 'Demo unavailable',
+      notice: 'The demo is still in development.',
+      noticeLink: 'Follow progress on GitHub',
+    },
+    graphTitle: 'Impact map',
+  },
+  graph: {
+    title: 'Sample map of how tariffs affect industries and companies',
+    nodes: graph.nodes.map((node) => ({ ...node, label: nodesEn[node.id] })),
+    edges: graph.edges,
+    legend: {
+      exposure: 'Exposure',
+      exposureRange: 'low to high',
+      positive: '▲ Positive, solid line',
+      negative: '▼ Negative, dashed line',
+      neutral: 'Structural link, gray line',
+      thickness: 'Line thickness = link weight',
+    },
+    tableCaption: 'Impact map data',
+    tableHead: {
+      from: 'From',
+      to: 'To',
+      direction: 'Direction',
+      weight: 'Weight',
+      evidence: 'Evidence',
+    },
+    directionLabel: { '1': '▲ Positive', '-1': '▼ Negative', '0': '● Structural' },
+  },
+  reportRows: reportRows.map((row) => ({ ...row, ...companiesEn[row.ticker] })),
+  evidence: evidence.map(({ id, code }) => ({
+    id,
+    code,
+    quote: `Illustrative excerpt only. ${evidenceEn[id].quote}`,
+    source: evidenceEn[id].source,
+    date: `${sampleMonth} (example)`,
+  })),
+  report: {
+    label: 'Sample report',
+    title: 'Every score links to a source',
+    lead: [
+      'The table ranks companies by ',
+      { term: 'exposure', def: 'How much an economic shock could affect a company.' },
+      '. Select a citation to read the passage behind each score.',
+    ],
+    sampleNote: '◆ This table uses sample data for illustration only.',
+    caption: 'Companies affected by tariffs on semiconductor components',
+    directionLabels: { positive: 'Positive', negative: 'Negative', speculative: 'Speculative' },
+    openEvidence: 'Open evidence',
+    evidenceLabel: 'Evidence',
+    columns: {
+      company: 'Company',
+      channel: 'Transmission channel',
+      direction: 'Direction',
+      score: 'Score',
+      magnitude: 'Magnitude',
+      source: 'Source',
+    },
+  },
+}
+
+export function getReportContent(language: Language) {
+  return language === 'en' ? en : vi
+}

@@ -15,7 +15,7 @@ export function HowItWorks() {
           <h2 id="how-title" className="h1 m-0">
             {how.title}
           </h2>
-          <p className="body m-0 text-muted">{how.lead}</p>
+          <p className="body m-0 text-ink-muted">{how.lead}</p>
         </div>
         <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-ds-5 p-0">
           {how.steps.map((s) => (
@@ -25,7 +25,7 @@ export function HowItWorks() {
             >
               <span className="data-lg text-navy">{s.n}</span>
               <h3 className="h3 m-0">{s.title}</h3>
-              <p className="body m-0 text-muted">
+              <p className="body m-0 text-ink-muted">
                 <RichText value={s.body} />
               </p>
             </li>

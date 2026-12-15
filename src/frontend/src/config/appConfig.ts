@@ -7,4 +7,6 @@ export const ROUTES = {
   home: '/',
   login: '/dang-nhap',
   signup: '/dang-ky',
+  workspace: '/khong-gian',
+  workspaceAccount: '/khong-gian/tai-khoan',
 } as const

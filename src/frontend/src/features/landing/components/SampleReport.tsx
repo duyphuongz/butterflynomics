@@ -1,13 +1,15 @@
 import { Badge, Citation, DataTable, EvidenceBox, Scorebar } from '@/components/common'
 import { useEvidence } from '@/hooks/useEvidence'
-import { evidence, report, reportRows } from '@/features/landing/content'
+import { useLanguage } from '@/hooks/useLanguage'
+import { getReportContent } from '@/features/landing/content'
 import { RichText } from '@/components/common/RichText'
 import { container, sectionPad } from '@/utils/layout'
 
 const MINUS = '−'
-const evById = new Map(evidence.map((e) => [e.id, e]))
 
 export function SampleReport() {
+  const { evidence, report, reportRows } = getReportContent(useLanguage())
+  const evById = new Map(evidence.map((e) => [e.id, e]))
   const ev = useEvidence()
   const openEvidence = ev.openId ? evById.get(ev.openId) : undefined
   const boxId = 'report-evidence'
@@ -15,7 +17,7 @@ export function SampleReport() {
 
   return (
     <section
-      id="bao-cao"
+      id="bang-phan-tich"
       aria-labelledby="report-title"
       className={`${container} ${sectionPad} grid items-start gap-ds-7 lg:grid-cols-[1fr_2fr]`}
     >
@@ -24,7 +26,7 @@ export function SampleReport() {
         <h2 id="report-title" className="h1 m-0">
           {report.title}
         </h2>
-        <p className="body m-0 text-muted">
+        <p className="body m-0 text-ink-muted">
           <RichText value={report.lead} />
         </p>
         <p className="bn-badge bn-badge--caution m-0 h-auto self-start whitespace-normal py-ds-2">
@@ -50,7 +52,7 @@ export function SampleReport() {
                   ? 'text-negative'
                   : r.kind === 'positive'
                     ? 'text-positive'
-                    : 'text-muted'
+                    : 'text-ink-muted'
               const value =
                 r.kind === 'negative'
                   ? `${MINUS}${Math.abs(r.score).toFixed(2)}`
@@ -62,19 +64,24 @@ export function SampleReport() {
                 <tr key={r.ticker}>
                   <td>
                     <b className="font-semibold">{r.company}</b>{' '}
-                    <span className="tkr text-muted">{r.ticker}</span>
+                    <span className="tkr text-ink-muted">{r.ticker}</span>
                   </td>
-                  <td className="text-muted">{r.channel}</td>
-                  <td>
-                    <Badge kind={r.kind} />
+                  <td data-label={c.channel} className="text-ink-muted">
+                    {r.channel}
                   </td>
-                  <td className={`num ${text}`}>{value}</td>
-                  <td>
+                  <td data-label={c.direction}>
+                    <Badge kind={r.kind}>{report.directionLabels[r.kind]}</Badge>
+                  </td>
+                  <td data-label={c.score} className={`num ${text}`}>
+                    {value}
+                  </td>
+                  <td data-label={c.magnitude}>
                     <Scorebar score={r.score} kind={r.kind} />
                   </td>
-                  <td className="num">
+                  <td data-label={c.source} className="num">
                     <Citation
                       code={ref.code}
+                      label={report.openEvidence}
                       controls={boxId}
                       open={ev.openId === ref.id}
                       speculative={r.kind === 'speculative'}
@@ -88,7 +95,12 @@ export function SampleReport() {
         </div>
         {openEvidence && (
           <div className="mt-ds-3">
-            <EvidenceBox id={boxId} evidence={openEvidence} boxRef={ev.box} />
+            <EvidenceBox
+              id={boxId}
+              label={report.evidenceLabel}
+              evidence={openEvidence}
+              boxRef={ev.box}
+            />
           </div>
         )}
       </div>

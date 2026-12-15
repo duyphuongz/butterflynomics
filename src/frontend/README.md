@@ -1,6 +1,6 @@
 # Butterflynomics — Frontend
 
-Landing page và trang đăng nhập/đăng ký (Vite + React + TypeScript strict, Tailwind v4 chỉ cho layout) dựng trên Design System ở `../../butterflynomics-design-system/`. Spec: `../../docs/specs/001-landing-page.md`, `../../docs/specs/003-login-page.md`; quyết định stack: `../../docs/adr/0001-frontend-stack.md`.
+Landing page và trang đăng nhập/đăng ký (Vite + React + TypeScript strict, Tailwind v4 chỉ cho layout) dựng trên Design System ở `../design-system/`.
 
 ## Chạy
 
@@ -18,7 +18,7 @@ pnpm test         # vitest
 
 ## Design System được nạp thế nào
 
-- **Không sao chép** vào `frontend/`. Alias Vite `@ds` → `../../butterflynomics-design-system`, `server.fs.allow` mở thư mục đó. Repo phải giữ `src/` và `butterflynomics-design-system/` cạnh nhau ở thư mục gốc.
+- **Không sao chép** vào `frontend/`. Alias Vite `@ds` → `../design-system`, `server.fs.allow` mở thư mục đó. Repo phải giữ `src/frontend/` và `src/design-system/` cạnh nhau.
 - `src/styles/globals.css` khai báo thứ tự layer `theme, base, ds, utilities`, nạp `fonts.css`, `tokens.css`, `components/bundle.css` vào layer `ds`, nên Tailwind utility chỉnh được bố cục nhưng không phải nơi đặt màu/chữ. `@theme` chỉ alias biến của Design System (không mã màu; `pnpm lint` thất bại nếu có mã hex trong `src`).
 - Plugin trong `vite.config.ts` nhúng `tokens.css` và `bundle.css` vào `globals.css` trong bộ nhớ, bỏ mảnh `@import` hỏng ở dòng đầu `bundle.css` (lỗi DS-1) và dòng `@import url("fonts/fonts.css")` (đã nạp riêng). Không sửa tệp nào của Design System. Khi Design System được sửa, có thể bỏ phần xử lý này.
 - Font: woff2 tự host từ `fonts/files`, Vite băm tên và đưa vào `dist/assets`. Không gọi Google Fonts.
@@ -52,7 +52,7 @@ frontend/
     types/               content.types.ts
     config/              appConfig.ts (URL ngoài, ROUTES), siteContent.ts (chữ dùng chung toàn site)
     styles/              globals.css (layer + @theme alias Design System),
-                         overrides.css (giải pháp tạm --app-/.app-, xem spec 003 L8, L9)
+                         overrides.css (giải pháp tạm --app-/.app-)
     App.tsx  main.tsx
 ```
 
@@ -64,4 +64,17 @@ Quy ước tổ chức:
 - Đường dẫn route chỉ khai báo một chỗ: `ROUTES` trong `config/appConfig.ts`.
 - Test đặt cạnh tệp; test component dùng dữ liệu cố định của riêng nó, không lấy nội dung từ `features/`.
 
-Thư mục `context/`, `store/`, `src/services/`, `assets/` của mẫu chưa tạo vì chưa có nội dung (xem `agent-rules/03-frontend-conventions.md`). Đăng nhập/đăng ký hiện là mock (`features/auth/services/`), chưa gọi backend.
+Thư mục `context/`, `store/`, `src/services/`, `assets/` của mẫu chưa tạo vì chưa có nội dung. Đăng nhập/đăng ký gọi API auth thật qua `services/api/client.ts`; `pnpm dev:mock` chạy với backend giả trong `src/mocks/`.
+
+## Chế độ mock (không cần backend)
+
+```
+pnpm dev:mock
+```
+
+Mở http://localhost:5173 rồi đăng nhập bằng tài khoản thử **demo@butterflynomics.dev / Demo@1234** (cũng hiện ngay trên trang đăng nhập). Có thể đăng ký tài khoản mới; dữ liệu chỉ lưu trong localStorage của trình duyệt (key `bfn.mock.*`, xóa đi là về trạng thái ban đầu).
+
+- `src/mocks/mockApi.ts` chặn mọi `fetch` tới `/api/*` và trả lời đúng hợp đồng API của backend (login, register, refresh có xoay vòng, me, change-password, 401 body rỗng khi token sai), nên toàn bộ luồng token chạy như thật.
+- Workspace hiện thêm phần mẫu của template (menu Queue/Inbox/Organization, nút tạo nhanh, thông báo, thẻ "Latest change", menu người dùng đầy đủ) và nhãn "Chế độ mock" ở header.
+- Cờ `__MOCK_API__` được Vite thay bằng `true/false` lúc build (`vite.config.ts`). Bản build thật (`pnpm build`) không chứa code mock.
+- Nếu Docker đang chạy dịch vụ `web` ở cổng 5173, dừng nó trước (`docker compose stop web`) hoặc Vite sẽ chuyển sang cổng 5174.

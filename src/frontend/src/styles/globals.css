@@ -7,8 +7,64 @@
 @import '@ds/components/bundle.css' layer(ds);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import './overrides.css';
+@import './workspace-theme.css';
+/* Hoạt ảnh của template (menu mở/đóng, sheet trượt…). */
+@import 'tw-animate-css';
 
-/* Chỉ alias biến của Design System. Không mã màu. */
+/* Biến thể dữ liệu của Radix mà component shadcn dùng (chép từ shadcn/tailwind.css, bỏ hoạt ảnh). */
+@custom-variant data-open {
+  &:where([data-state='open']),
+  &:where([data-open]:not([data-open='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-closed {
+  &:where([data-state='closed']),
+  &:where([data-closed]:not([data-closed='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-checked {
+  &:where([data-state='checked']),
+  &:where([data-checked]:not([data-checked='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-unchecked {
+  &:where([data-state='unchecked']),
+  &:where([data-unchecked]:not([data-unchecked='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-selected {
+  &:where([data-selected='true']) {
+    @slot;
+  }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled='true']),
+  &:where([data-disabled]:not([data-disabled='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-active {
+  &:where([data-state='active']),
+  &:where([data-active]:not([data-active='false'])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation='horizontal']) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation='vertical']) {
+    @slot;
+  }
+}
+/* next-themes đặt class sáng/tối trên html cho tất cả route. */
+@custom-variant dark (&:is(.dark *));
 @theme inline {
   --color-*: initial;
   --color-surface: var(--surface);
@@ -16,7 +72,7 @@
   --color-sunken: var(--surface-sunken);
   --color-inverse: var(--surface-inverse);
   --color-ink: var(--ink);
-  --color-muted: var(--ink-muted);
+  --color-ink-muted: var(--ink-muted);
   --color-faint: var(--ink-faint);
   --color-border: var(--border);
   --color-rule: var(--rule);
@@ -24,6 +80,60 @@
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-caution: var(--caution);
+
+  /* Tên màu của template workspace (shadcn/ui: bg-primary, text-muted-foreground…).
+   * Giá trị dùng chung trong styles/workspace-theme.css. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Màu có nghĩa trong dashboard và chỉ báo trạng thái. */
+  --color-emerald-400: var(--positive);
+  --color-emerald-500: var(--positive);
+  --color-emerald-600: var(--positive);
+  --color-red-500: var(--negative);
+  --color-rose-400: var(--negative);
+  --color-rose-500: var(--negative);
+  --color-rose-600: var(--negative);
+  --color-sky-500: var(--primary);
+  --color-amber-500: var(--caution);
+  /* Bo góc theo template: tính từ --radius (0.625rem) của workspace-theme.css. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --font-heading: var(--font-sans);
 
   --spacing-ds-1: var(--space-1);
   --spacing-ds-2: var(--space-2);
@@ -36,6 +146,15 @@
 
   --container-page: var(--page-max);
   --container-measure: var(--measure-report);
+}
+
+/* Viền mặc định của mọi phần tử (class `border` của shadcn) theo token, không theo màu chữ. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
 }
 
 /* Trang gốc: nền DS, không cuộn mượt. */

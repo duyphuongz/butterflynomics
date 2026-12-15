@@ -11,7 +11,7 @@ export function Cta() {
           <h2 id="cta-title" className="display m-0">
             {cta.title}
           </h2>
-          <p className="body m-0 text-muted">{cta.lead}</p>
+          <p className="body m-0 text-ink-muted">{cta.lead}</p>
         </div>
         <Button href={GITHUB_URL}>{cta.source}</Button>
       </div>

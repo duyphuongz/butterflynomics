@@ -1,23 +1,12 @@
-/* TEMP: chờ Design System bổ sung.
- * Nút "Đăng nhập" trên TopBar: màu do tác giả chỉ định trực tiếp (17/10/2026, spec 003),
- * nằm ngoài bảng token. Chữ trắng trên nền này đạt 5.54:1.
- * Giữ vòng focus của bn-btn--inverse; nền không đổi khi rê chuột/nhấn. */
+/* Màu trạng thái được kế thừa từ bảng màu đang dùng, kể cả chế độ dễ phân biệt. */
 :root {
-  --app-login-bg: #0062dd;
-}
-
-/* TEMP: chờ Design System bổ sung.
- * Màu tag Có lợi / Trung tính / Bất lợi do tác giả chọn (17/10/2026, spec 003 L9):
- * cùng độ sáng và độ đậm OKLCH với #0062dd, chỉ xoay tông màu.
- * Chữ trên nền nhạt: xanh lá 4.58:1, đỏ 5.20:1, xám 4.68:1.
- * Áp ở cả hai theme theo yêu cầu tác giả: ở light-cb, cặp xanh lá/đỏ không còn dễ phân biệt; glyph ▲ ▼ ● và chữ gánh nghĩa. */
-:root {
-  --app-tag-positive: #02813a;
-  --app-tag-positive-tint: #e1fce6;
-  --app-tag-negative: #c5181d;
-  --app-tag-negative-tint: #ffebe8;
-  --app-tag-neutral: #6b6b6b;
-  --app-tag-neutral-tint: #f0f0f0;
+  --app-login-bg: var(--primary);
+  --app-tag-positive: var(--positive);
+  --app-tag-positive-tint: var(--positive-tint);
+  --app-tag-negative: var(--negative);
+  --app-tag-negative-tint: var(--negative-tint);
+  --app-tag-neutral: var(--quiet);
+  --app-tag-neutral-tint: var(--panel);
 }
 
 .app-tag--positive {

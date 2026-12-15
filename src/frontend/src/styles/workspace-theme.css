@@ -1,0 +1,312 @@
+/* Azure Mono sáng và Cobalt sâu trên nền Graphite Mono tối.
+ * Dùng chung trên html để cả menu và tooltip render qua portal nhận đúng màu.
+ * data-theme vẫn dành riêng cho tùy chọn hỗ trợ phân biệt màu của Design System. */
+:root {
+  /* Azure Mono · light */
+  color-scheme: light;
+  --background: rgb(252 252 252);
+  --foreground: rgb(14 20 43);
+  --card: rgb(250 250 250);
+  --primary: rgb(46 103 255);
+  --primary-foreground: white;
+  --secondary: var(--foreground);
+  --secondary-foreground: white;
+  --muted: white;
+  --muted-foreground: var(--foreground);
+  --accent: white;
+  --border: rgb(231 228 228);
+  --ring: rgb(46 106 255);
+  --destructive: rgb(255 108 53);
+
+  --quiet: rgb(83 97 121);
+  --panel: rgb(241 245 252);
+  --panel-strong: rgb(226 235 252);
+  --panel-hover: rgb(216 228 253);
+  --input: rgb(131 143 165);
+  --primary-hover: rgb(29 77 212);
+  --link: rgb(29 77 212);
+  --chart-1: rgb(173 198 255);
+  --chart-2: var(--primary);
+  --chart-3: rgb(83 130 238);
+  --chart-4: rgb(33 71 160);
+  --chart-5: var(--foreground);
+  --hero-tint: rgb(171 199 252);
+  --glass: rgb(230 239 255 / 72%);
+  --glass-edge: rgb(255 255 255 / 75%);
+  --depth: rgb(22 52 110);
+  --art-filter: grayscale(1) sepia(0.27) hue-rotate(184deg) saturate(2.3);
+  --pattern-filter: grayscale(1);
+  --auth-base: color-mix(in srgb, var(--foreground) 44%, black);
+  --auth-glow: var(--chart-4);
+  --auth-thread: var(--chart-3);
+  --auth-silk: var(--chart-1);
+  --auth-highlight: var(--background);
+
+  /* Các tên dùng trong shadcn. */
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--panel-strong);
+  --sidebar-accent-foreground: var(--link);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Alias cho báo cáo, công tắc màu và 404. */
+  --surface: var(--background);
+  --surface-subtle: var(--panel);
+  --surface-sunken: var(--panel-strong);
+  --surface-sunken-hover: var(--panel-hover);
+  --ink: var(--foreground);
+  --ink-muted: var(--quiet);
+  --ink-faint: var(--quiet);
+  --surface-inverse: var(--foreground);
+  --ink-inverse: var(--background);
+  --ink-inverse-muted: var(--panel-strong);
+  --border-strong: var(--input);
+  --navy: var(--link);
+  --navy-tint: var(--panel-strong);
+  --navy-hover: var(--primary-hover);
+  --on-navy: var(--primary-foreground);
+  --focus-ring: var(--ring);
+}
+
+:root.dark {
+  /* Cobalt sâu · dark. Workspace dùng thêm xanh lá và đỏ cho trạng thái. */
+  color-scheme: dark;
+  --background: rgb(20 22 27);
+  --foreground: rgb(246 248 253);
+  --card: rgb(12 14 19);
+  --primary: rgb(23 90 255);
+  --primary-foreground: white;
+  --secondary: var(--panel-strong);
+  --secondary-foreground: var(--foreground);
+  --muted: rgb(32 36 46);
+  --muted-foreground: rgb(179 184 194);
+  --accent: var(--panel-hover);
+  --border: rgb(43 47 55);
+  --ring: rgb(100 148 255);
+  --destructive: rgb(255 95 99);
+
+  --quiet: var(--muted-foreground);
+  --panel: rgb(21 23 28);
+  --panel-strong: rgb(25 30 41);
+  --panel-hover: color-mix(in srgb, var(--primary) 16%, var(--background));
+  --input: rgb(109 120 143);
+  --primary-hover: rgb(31 100 255);
+  --link: var(--foreground);
+  --navy-tint: var(--panel-hover);
+  --sidebar-accent: var(--panel-hover);
+  --chart-1: rgb(26 50 108);
+  --chart-2: var(--primary);
+  --chart-3: rgb(76 131 255);
+  --chart-4: rgb(125 167 255);
+  --chart-5: var(--foreground);
+  --hero-tint: rgb(11 29 72);
+  --glass: var(--panel-strong);
+  --glass-edge: color-mix(in srgb, var(--primary) 22%, var(--border));
+  --cobalt-glow: color-mix(in srgb, var(--primary) 38%, transparent);
+  --cobalt-shadow:
+    0 0 15px var(--cobalt-glow), 0 4px 27px color-mix(in srgb, var(--primary) 22%, transparent);
+  --depth: black;
+  --art-filter: grayscale(1) invert(1) contrast(0.86) sepia(0.36) hue-rotate(183deg) saturate(2.6);
+  --pattern-filter: grayscale(1) invert(1) contrast(0.81);
+  --auth-base: var(--card);
+  --auth-glow: var(--primary);
+  --auth-thread: var(--primary);
+  --auth-silk: var(--chart-3);
+  --auth-highlight: var(--foreground);
+  --positive: rgb(0 211 101);
+  --negative: rgb(255 53 65);
+  --positive-tint: color-mix(in srgb, var(--positive) 6%, var(--background));
+  --negative-tint: color-mix(in srgb, var(--negative) 6%, var(--background));
+  --caution: rgb(226 202 159);
+  --caution-tint: rgb(56 47 32);
+}
+
+:root.dark[data-theme='light-cb'] {
+  --positive: rgb(150 201 255);
+  --negative: rgb(255 191 130);
+  --positive-tint: rgb(24 48 77);
+  --negative-tint: rgb(68 42 20);
+}
+
+/* Nền đen tuyền chỉ cho workspace, kể cả thanh bên di động trong portal. */
+:root.dark :is(.app-workspace, [data-sidebar='sidebar'][data-mobile='true']) {
+  --background: black;
+  --sidebar: var(--background);
+}
+
+/* Nhãn tối trên từng phần biểu đồ cần nền sáng hơn màu của đường biểu diễn. */
+:root.dark .app-workspace {
+  --destructive: var(--negative);
+  --chart-1: color-mix(in srgb, var(--primary) 77%, white);
+  --chart-3: var(--chart-4);
+}
+
+:root.dark [data-sidebar='menu-button'][data-active='true'],
+:root.dark [data-sidebar='menu-sub-button'][data-active='true'] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+:root.dark [data-slot='button'][data-variant='default']:not(:disabled):not(:focus-visible),
+:root.dark .landing-page .button.primary {
+  box-shadow: var(--cobalt-shadow);
+}
+
+:root.dark [data-slot='button'][data-variant='default']:hover {
+  background-color: var(--primary-hover);
+}
+
+:root.dark .app-workspace :is(.recharts-area-curve, .recharts-line-curve) {
+  filter: drop-shadow(0 0 4px var(--cobalt-glow));
+}
+
+:root.dark .app-workspace :is([data-slot='delta'], .workspace-status),
+:root.dark .bn-table :is(.text-positive, .text-negative) {
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 28%, transparent);
+}
+
+:root.dark :is(.bn-link, .app-auth section a) {
+  text-decoration: underline var(--primary) 2px;
+  text-underline-offset: 4px;
+}
+
+/* Thanh bên và danh sách bài có thể nằm trong portal ngoài .app-workspace. */
+@media (forced-colors: none) {
+  :is(.workspace-scroll, .app-workspace textarea) {
+    --scroll-thumb: color-mix(in srgb, var(--quiet) 16%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :is(.workspace-scroll, .app-workspace textarea) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
+  :is(.workspace-scroll, .app-workspace textarea)::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  :is(.workspace-scroll, .app-workspace textarea)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  :is(.workspace-scroll, .app-workspace textarea)::-webkit-scrollbar-thumb {
+    /* Nét 2px, giữ vùng kéo 10px để dễ bắt chuột và không đổi bố cục. */
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+  :is(.workspace-scroll, .app-workspace textarea)::-webkit-scrollbar-thumb:hover,
+  :is(.workspace-scroll, .app-workspace textarea)::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: color-mix(in srgb, var(--quiet) 72%, transparent);
+  }
+}
+
+:root:not([data-theme='light-cb']) .news-indicator {
+  color: rgb(255 16 24);
+}
+
+.news-indicator[data-active='true'] {
+  box-shadow:
+    0 0 5px currentColor,
+    0 0 12px color-mix(in srgb, currentColor 75%, transparent);
+  animation: news-blink 1s steps(1, end) infinite;
+}
+
+/* Khi giảm chuyển động, giữ nhịp bật tắt của đèn và bỏ vòng sáng lan ra. */
+@media (prefers-reduced-motion: no-preference) {
+  .news-indicator[data-active='true']::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    content: '';
+    animation: news-halo 1s ease-out infinite;
+  }
+}
+
+@keyframes news-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0;
+  }
+}
+
+@keyframes news-halo {
+  from {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* Thu gọn các kích thước rem trên desktop, kể cả menu mở qua portal.
+ * Giữ tỉ lệ chữ nhỏ nhỉnh hơn để các dòng nguồn và thời gian vẫn dễ đọc. */
+@media (min-width: 64rem) {
+  :root:has(.app-workspace) {
+    font-size: 87.5%;
+    --text-sm: 0.9rem;
+    --text-xs: 0.8rem;
+  }
+}
+
+/* Giữ nguyên font và bo góc, chỉ áp dụng trong phạm vi shadcn. */
+:where(.app-workspace, .app-auth, [data-slot]) {
+  --radius: 0.625rem;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: var(--font-sans);
+}
+.app-workspace,
+.app-auth {
+  background: var(--background);
+  color: var(--foreground);
+}
+.app-workspace *,
+[data-slot] {
+  outline-color: var(--ring);
+}
+.auth-waves {
+  background:
+    radial-gradient(
+      ellipse at 48% 53%,
+      color-mix(in srgb, var(--auth-glow) 32%, transparent),
+      transparent 53%
+    ),
+    linear-gradient(
+      140deg,
+      transparent 35%,
+      color-mix(in srgb, var(--auth-glow) 10%, transparent) 55%,
+      transparent 72%
+    ),
+    var(--auth-base);
+}
+.app-workspace .recharts-cartesian-axis-tick-value {
+  fill: var(--quiet);
+}
+
+/* Màu chữ lỗi và nút khi rê chuột cần đậm hơn màu nền tương ứng ở chế độ sáng. */
+:root:not(.dark) .text-destructive {
+  color: color-mix(in srgb, var(--destructive) 64%, black);
+}
+:root:not(.dark) [data-slot='button'][data-variant='default']:hover {
+  background-color: var(--primary-hover);
+}
+:root.dark :is(.app-auth main a, .landing-page .logo, .landing-page .wordmark) > img {
+  content: url('@ds/assets/Logo/butterflynomics-wordmark-inverse.svg');
+}

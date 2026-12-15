@@ -1,11 +1,5 @@
-// Nội dung trang đăng nhập và đăng ký. Tài khoản dưới đây là minh họa, chưa có máy chủ.
-
-export const DEMO_ACCOUNT = { email: 'demo@butterflynomics.dev', password: 'demo1234' }
-
-export const demoNotice = {
-  title: '◆ Ví dụ minh họa, không phải dữ liệu thật',
-  body: `Chưa kết nối máy chủ; không có dữ liệu nào được gửi đi. Tài khoản minh họa: ${DEMO_ACCOUNT.email} / ${DEMO_ACCOUNT.password}.`,
-}
+// Nội dung trang đăng nhập, đăng ký và trạng thái phiên.
+import type { Language } from '@/hooks/useLanguage'
 
 export const fieldErrors = {
   emailEmpty: 'Nhập email.',
@@ -13,19 +7,32 @@ export const fieldErrors = {
   passwordEmpty: 'Nhập mật khẩu.',
 }
 
+/** Chữ mờ trong ô trống của hai form. */
+const placeholders = {
+  emailPlaceholder: 'email@vidu.com',
+  passwordPlaceholder: '••••••••••••',
+}
+
+/** Lỗi chung của hai form khi gọi máy chủ. */
+const serverErrors = {
+  network: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+  unknown: 'Máy chủ gặp lỗi. Thử lại sau ít phút.',
+}
+
 export const login = {
   title: 'Đăng nhập',
+  subtitle: 'Nhập email và mật khẩu để vào không gian làm việc.',
   formLabel: 'Đăng nhập',
   email: 'Email',
   password: 'Mật khẩu',
-  remember: 'Lưu mật khẩu',
+  remember: 'Ghi nhớ đăng nhập',
   submit: 'Đăng nhập',
   errors: fieldErrors,
-  successTitle: 'Đăng nhập thành công (minh họa)',
-  successBody: 'Chưa có trang sau đăng nhập.',
-  successLink: 'Về trang chủ',
   failTitle: 'Không đăng nhập được',
   failBody: 'Email hoặc mật khẩu không đúng. Kiểm tra lại rồi thử lần nữa.',
+  disabledBody: 'Tài khoản này đã bị khóa. Liên hệ quản trị viên để mở lại.',
+  ...serverErrors,
+  ...placeholders,
   switchText: 'Chưa có tài khoản?',
   switchLink: 'Đăng ký',
 }
@@ -38,6 +45,7 @@ export const passwordRules = {
 
 export const signup = {
   title: 'Đăng ký',
+  subtitle: 'Tạo tài khoản bằng email và mật khẩu.',
   formLabel: 'Đăng ký',
   email: 'Email',
   password: 'Mật khẩu',
@@ -49,14 +57,100 @@ export const signup = {
   errors: {
     ...fieldErrors,
     passwordWeak: 'Mật khẩu còn thiếu: ',
+    passwordRejected: 'Máy chủ không nhận mật khẩu này. Thử mật khẩu khác.',
     confirmEmpty: 'Nhập lại mật khẩu.',
     confirmMismatch: 'Mật khẩu nhập lại không khớp. Kiểm tra lại.',
+    emailTaken: 'Email này đã được đăng ký. Đăng nhập hoặc dùng email khác.',
   },
-  successTitle: 'Đăng ký thành công (minh họa)',
-  successBody: 'Tài khoản chưa được lưu vì chưa kết nối máy chủ.',
-  successLink: 'Đến trang đăng nhập',
-  takenTitle: 'Không đăng ký được',
-  takenBody: 'Email này đã được đăng ký. Đăng nhập hoặc dùng email khác.',
+  failTitle: 'Không đăng ký được',
+  ...serverErrors,
+  ...placeholders,
   switchText: 'Đã có tài khoản?',
   switchLink: 'Đăng nhập',
+}
+
+/** Chỉ hiện ở chế độ mock (pnpm dev:mock): không có backend thật. */
+export const mockNotice = {
+  title: 'Chế độ mock: dữ liệu giả, không có máy chủ',
+  body: 'Đăng nhập bằng tài khoản thử dưới đây, hoặc đăng ký tài khoản mới (chỉ lưu trong trình duyệt này).',
+  emailLabel: 'Email',
+  passwordLabel: 'Mật khẩu',
+}
+
+export const session = {
+  pending: 'Đang kiểm tra phiên đăng nhập…',
+}
+
+const vi = { fieldErrors, passwordRules, login, signup, mockNotice, session }
+
+const fieldErrorsEn = {
+  emailEmpty: 'Enter your email address.',
+  emailInvalid: 'Check the email address and try again.',
+  passwordEmpty: 'Enter your password.',
+}
+
+const sharedEn = {
+  email: 'Email',
+  password: 'Password',
+  emailPlaceholder: 'email@example.com',
+  passwordPlaceholder: placeholders.passwordPlaceholder,
+  network: 'Could not reach the server. Check your connection and try again.',
+  unknown: 'The server encountered an error. Try again in a few minutes.',
+}
+
+const en: typeof vi = {
+  fieldErrors: fieldErrorsEn,
+  passwordRules: {
+    minLength: 'at least 8 characters',
+    upper: 'an uppercase letter',
+    special: 'a special character',
+  },
+  login: {
+    ...sharedEn,
+    title: 'Sign in',
+    subtitle: 'Enter your email and password to access your workspace.',
+    formLabel: 'Sign in',
+    remember: 'Keep me signed in',
+    submit: 'Sign in',
+    errors: fieldErrorsEn,
+    failTitle: 'Could not sign in',
+    failBody: 'Incorrect email or password. Check your details and try again.',
+    disabledBody: 'This account is locked. Contact your administrator to unlock it.',
+    switchText: 'Don’t have an account?',
+    switchLink: 'Sign up',
+  },
+  signup: {
+    ...sharedEn,
+    title: 'Sign up',
+    subtitle: 'Create an account with your email and password.',
+    formLabel: 'Sign up',
+    confirm: 'Confirm password',
+    submit: 'Sign up',
+    passwordHint:
+      'Use at least 8 characters, including an uppercase letter and a special character.',
+    strengthLabel: 'Strength',
+    strengthLevels: ['Weak', 'Fair', 'Good', 'Strong'],
+    errors: {
+      ...fieldErrorsEn,
+      passwordWeak: 'Your password needs ',
+      passwordRejected: 'The server rejected this password. Try a different one.',
+      confirmEmpty: 'Enter your password again.',
+      confirmMismatch: 'The passwords do not match. Check both entries.',
+      emailTaken: 'This email is already registered. Sign in or use a different address.',
+    },
+    failTitle: 'Could not create your account',
+    switchText: 'Already have an account?',
+    switchLink: 'Sign in',
+  },
+  mockNotice: {
+    title: 'Demo mode with sample data',
+    body: 'Sign in with the test account below or create an account. Data stays in this browser and is not sent to a server.',
+    emailLabel: 'Email',
+    passwordLabel: 'Password',
+  },
+  session: { pending: 'Checking your session…' },
+}
+
+export function getAuthContent(language: Language) {
+  return language === 'en' ? en : vi
 }

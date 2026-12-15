@@ -1,63 +1,83 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ROUTES } from '@/config/appConfig'
-import { Button, Checkbox, Input, Notice } from '@/components/common'
-import { login } from '@/features/auth/content'
-import { mockLogin } from '@/features/auth/services/mockAuth'
+import { Button } from '@/components/ui/button'
+import { AuthFailure } from '@/features/auth/components/AuthFailure'
+import { AuthField } from '@/features/auth/components/AuthField'
+import { getAuthContent } from '@/features/auth/content'
 import { readRememberedEmail, saveRememberedEmail } from '@/features/auth/services/rememberedEmail'
-import { emailError } from '@/features/auth/validation'
+import { signIn } from '@/features/auth/session/sessionStore'
+import { emailIssue } from '@/features/auth/validation'
+import { useLanguage } from '@/hooks/useLanguage'
+import { errorCode } from '@/services/api/errors'
 
-type Errors = { email?: string; password?: string }
-type Result = 'success' | 'fail' | null
+type Errors = { email?: ReturnType<typeof emailIssue>; password?: 'passwordEmpty' }
 
+/** Đổi mã lỗi backend thành câu cho người dùng. */
+function failMessage(code: string, login: ReturnType<typeof getAuthContent>['login']): string {
+  switch (code) {
+    case 'INVALID_CREDENTIALS':
+      return login.failBody
+    case 'ACCOUNT_DISABLED':
+      return login.disabledBody
+    case 'NETWORK':
+      return login.network
+    default:
+      return login.unknown
+  }
+}
+
+/**
+ * Đăng nhập thành công thì form KHÔNG tự chuyển trang: phiên đổi sang authenticated,
+ * GuestOnly (bọc trang này) thấy và chuyển tới `next` hoặc workspace.
+ */
 export function LoginForm() {
+  const { login } = getAuthContent(useLanguage())
   const [remembered] = useState(readRememberedEmail)
   const [email, setEmail] = useState(remembered)
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(remembered !== '')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<Result>(null)
+  const [failure, setFailure] = useState<string | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const value = email.trim()
-    const next: Errors = { email: emailError(value) }
-    if (!password) next.password = login.errors.passwordEmpty
+    const next: Errors = { email: emailIssue(value) }
+    if (!password) next.password = 'passwordEmpty'
     setErrors(next)
-    setResult(null)
+    setFailure(null)
     if (next.email) return emailRef.current?.focus()
     if (next.password) return passwordRef.current?.focus()
 
     setBusy(true)
-    const ok = await mockLogin(value, password)
-    setBusy(false)
-    setResult(ok ? 'success' : 'fail')
-    if (ok) saveRememberedEmail(remember ? value : null)
+    try {
+      await signIn(value, password, remember)
+      saveRememberedEmail(remember ? value : null)
+    } catch (error) {
+      setFailure(errorCode(error))
+      setBusy(false)
+    }
   }
 
   return (
-    <form
-      aria-label={login.formLabel}
-      noValidate
-      onSubmit={onSubmit}
-      className="flex flex-col gap-ds-4"
-    >
-      <Input
+    <form aria-label={login.formLabel} noValidate onSubmit={onSubmit} className="grid gap-4">
+      <AuthField
         label={login.email}
+        placeholder={login.emailPlaceholder}
         type="email"
         name="email"
         autoComplete="username"
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        error={errors.email}
+        error={errors.email && login.errors[errors.email]}
         inputRef={emailRef}
       />
-      <Input
+      <AuthField
         label={login.password}
+        placeholder={login.passwordPlaceholder}
         type="password"
         name="password"
         autoComplete="current-password"
@@ -65,32 +85,29 @@ export function LoginForm() {
         maxLength={72}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        error={errors.password}
+        error={errors.password && login.errors[errors.password]}
         inputRef={passwordRef}
       />
-      <Checkbox
-        label={login.remember}
-        name="remember"
-        checked={remember}
-        onChange={(e) => setRemember(e.target.checked)}
-      />
-      <Button type="submit" variant="primary" aria-busy={busy || undefined} disabled={busy}>
+      <label className="flex items-center gap-2 justify-self-start text-sm">
+        <input
+          type="checkbox"
+          name="remember"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+        />
+        {login.remember}
+      </label>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        aria-busy={busy || undefined}
+        disabled={busy}
+      >
         {login.submit}
       </Button>
-      {result === 'success' && (
-        <Notice role="status" title={login.successTitle}>
-          {login.successBody}{' '}
-          <Link className="bn-link" to={ROUTES.home}>
-            {login.successLink}
-          </Link>
-          .
-        </Notice>
-      )}
-      {result === 'fail' && (
-        <Notice role="status" title={login.failTitle}>
-          {login.failBody}
-        </Notice>
-      )}
+      {failure && <AuthFailure title={login.failTitle} message={failMessage(failure, login)} />}
     </form>
   )
 }

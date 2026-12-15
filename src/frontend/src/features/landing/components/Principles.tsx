@@ -15,7 +15,7 @@ export function Principles() {
           {principles.items.map((p) => (
             <article key={p.title} className={`${ruleTop} flex flex-col gap-ds-2 pt-ds-4`}>
               <h3 className="h2 m-0">{p.title}</h3>
-              <p className="body m-0 text-muted">{p.body}</p>
+              <p className="body m-0 text-ink-muted">{p.body}</p>
             </article>
           ))}
         </div>

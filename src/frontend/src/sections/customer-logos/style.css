@@ -1,0 +1,82 @@
+@scope (.customer-logos-root) {
+  :scope {
+    isolation: isolate;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  :scope {
+    margin: 0;
+    min-width: 0;
+  }
+  :scope {
+    background: var(--background);
+  }
+  .customer-logos {
+    width: 100%;
+    padding: 20px 0 30px;
+    background: var(--background);
+    overflow: hidden;
+  }
+  .ticker {
+    display: flex;
+    position: relative;
+    width: 100%;
+    overflow: clip;
+  }
+  .ticker:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    transform: translate3d(-221px, 0, 0);
+  }
+  .logo-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 0 50px 0 0;
+    gap: 50px;
+    list-style: none;
+  }
+
+  .logo-group li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    white-space: nowrap;
+    font: 600 22px var(--sans);
+    letter-spacing: -0.045em;
+    color: var(--foreground);
+  }
+  .logo-group li:nth-child(3n) {
+    font-family: var(--font-serif);
+    font-weight: bold;
+    letter-spacing: -0.02em;
+  }
+  .logo-group li:nth-child(3n + 1) {
+    font-size: 17px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .logo-group svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2.2;
+  }
+  @media (max-width: 1079px) {
+    .logo-group {
+      gap: 32px;
+      padding-right: 32px;
+    }
+    .logo-group li {
+      height: 44px;
+      font-size: 18px;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-/** "Lưu mật khẩu" chỉ nhớ email; mật khẩu để trình duyệt tự lưu. */
+/** "Ghi nhớ đăng nhập" cũng nhớ email cho lần sau; mật khẩu để trình duyệt tự lưu. */
 const REMEMBER_KEY = 'bn-login-email'
 
 export function readRememberedEmail(): string {

@@ -38,7 +38,7 @@ export function Hero() {
           <h1 id="hero-title" className="display m-0">
             {hero.title}
           </h1>
-          <p className="body m-0 max-w-[560px] text-muted">{hero.lead}</p>
+          <p className="body m-0 max-w-[560px] text-ink-muted">{hero.lead}</p>
           <p className="h3 m-0">{hero.slogan}</p>
           <form
             id="bat-dau"

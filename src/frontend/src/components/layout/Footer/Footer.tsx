@@ -57,7 +57,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-ds-4 border-t border-border pt-ds-5">
           <div className="flex flex-wrap items-center justify-between gap-ds-4">
-            <p className="small m-0 text-muted">{footer.copyright}</p>
+            <p className="small m-0 text-ink-muted">{footer.copyright}</p>
             <ul
               aria-label={footer.contactLabel}
               className="button m-0 flex list-none flex-wrap gap-ds-5 p-0"
@@ -75,7 +75,7 @@ export function Footer() {
           <Notice kind="plain" title={footer.noticeTitle} className="max-w-measure">
             {LIMIT_STATEMENT}
           </Notice>
-          <p className="caption m-0 max-w-measure text-muted">
+          <p className="caption m-0 max-w-measure text-ink-muted">
             <RichText value={footer.dataSource} />
           </p>
 

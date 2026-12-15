@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Product",
+    "links": [
+      ["Overview", "#top"],
+      ["How it works", "#cach-hoat-dong"],
+      ["Coverage", "#pham-vi"],
+      ["Get started", "#bat-dau"]
+    ]
+  },
+  {
+    "title": "Events",
+    "links": [
+      ["Import tariffs", "#thue"],
+      ["Interest rates", "#lai-suat"],
+      ["Export controls", "#xuat-khau"]
+    ]
+  },
+  {
+    "title": "Analysis",
+    "links": [
+      ["Sample analysis", "#bao-cao"],
+      ["Check the sources", "#nguon"],
+      ["Change assumptions", "#kich-ban"],
+      ["Principles", "#nguyen-tac"]
+    ]
+  }
+]

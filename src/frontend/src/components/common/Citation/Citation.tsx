@@ -1,10 +1,11 @@
 import type { RefObject } from 'react'
 import type { Evidence } from '@/types/content.types'
-import { SAMPLE_LABEL } from '@/config/siteContent'
+import { useSiteContent } from '@/config/siteContent'
 import { cx } from '@/utils/cx'
 
 type CiteProps = {
   code: string
+  label: string
   controls: string
   open: boolean
   speculative?: boolean
@@ -12,7 +13,7 @@ type CiteProps = {
 }
 
 /** Mã trích dẫn: nút có aria-expanded, mở hộp bằng chứng do cha render. */
-export function Citation({ code, controls, open, speculative, onToggle }: CiteProps) {
+export function Citation({ code, label, controls, open, speculative, onToggle }: CiteProps) {
   return (
     <button
       type="button"
@@ -20,7 +21,7 @@ export function Citation({ code, controls, open, speculative, onToggle }: CitePr
       className={cx('bn-cite', speculative && 'bn-cite--speculative')}
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
-      aria-label={`Mở bằng chứng ${code}`}
+      aria-label={`${label} ${code}`}
       onClick={(e) => onToggle(e.currentTarget)}
     >
       {code}
@@ -30,18 +31,20 @@ export function Citation({ code, controls, open, speculative, onToggle }: CitePr
 
 type BoxProps = {
   id: string
+  label?: string
   evidence: Evidence
   boxRef: RefObject<HTMLDivElement | null>
 }
 
 /** Hộp bằng chứng: đoạn trích, nguồn, ngày, đều có nhãn minh họa. */
-export function EvidenceBox({ id, evidence, boxRef }: BoxProps) {
+export function EvidenceBox({ id, label = 'Bằng chứng', evidence, boxRef }: BoxProps) {
+  const { SAMPLE_LABEL } = useSiteContent()
   return (
     <div
       id={id}
       ref={boxRef}
       role="region"
-      aria-label={`Bằng chứng ${evidence.code}`}
+      aria-label={`${label} ${evidence.code}`}
       className="bn-evidence"
     >
       <div className="bn-evidence__src">

@@ -1,46 +1,55 @@
 import type { ReactNode } from 'react'
+import '@fontsource-variable/geist'
 import { Link } from 'react-router-dom'
-import { ROUTES } from '@/config/appConfig'
 import wordmark from '@ds/assets/Logo/butterflynomics-wordmark.svg?url'
-import { Notice } from '@/components/common'
-import { nav } from '@/config/siteContent'
-import { demoNotice } from '@/features/auth/content'
-import { ruleTop } from '@/utils/layout'
+import { ROUTES } from '@/config/appConfig'
+import { useSiteContent } from '@/config/siteContent'
+import { AuthWaves } from './AuthWaves'
 
 type Props = {
   title: string
+  subtitle: string
   children: ReactNode
   /** Dòng chuyển qua trang còn lại (đăng nhập ↔ đăng ký). */
   switchTo: { text: string; label: string; href: string }
 }
 
-/** Khung chung của trang đăng nhập/đăng ký: logo giữa, tiêu đề, nhãn minh họa, form. */
-export function AuthLayout({ title, children, switchTo }: Props) {
+/**
+ * Khung chung của trang đăng nhập/đăng ký: form bên trái, sóng bên phải (ẩn dưới 768px).
+ * Dùng chung màu sáng/tối với các trang khác.
+ */
+export function AuthLayout({ title, subtitle, children, switchTo }: Props) {
+  const { nav } = useSiteContent()
   return (
-    <main className="px-ds-5 py-ds-8">
-      <div className="mx-auto flex w-full max-w-[360px] flex-col items-center gap-ds-7">
-        <Link to={ROUTES.home} aria-label={nav.homeLabel} className="block">
-          <img src={wordmark} alt="" className="block h-8 w-auto" />
-        </Link>
-        <section
-          aria-labelledby="auth-title"
-          className={`${ruleTop} flex w-full flex-col gap-ds-5 pt-ds-4`}
-        >
-          <h1 id="auth-title" className="h1 m-0">
-            {title}
-          </h1>
-          <Notice kind="caution" title={demoNotice.title}>
-            {demoNotice.body}
-          </Notice>
+    <div className="app-auth grid min-h-dvh md:grid-cols-2">
+      <main className="flex items-center justify-center px-6 py-12">
+        <section aria-labelledby="auth-title" className="flex w-full max-w-[375px] flex-col gap-6">
+          <Link
+            to={ROUTES.home}
+            aria-label={nav.homeLabel}
+            className="mb-3 block self-start rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <img src={wordmark} alt="" className="block h-8 w-auto" />
+          </Link>
+          <div className="grid gap-1">
+            <h1 id="auth-title" className="text-xl font-semibold">
+              {title}
+            </h1>
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          </div>
           {children}
-          <p className="body m-0 border-t border-border pt-ds-4 text-center text-muted">
+          <p className="text-center text-sm text-muted-foreground">
             {switchTo.text}{' '}
-            <Link className="bn-link" to={switchTo.href}>
+            <Link
+              to={switchTo.href}
+              className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
               {switchTo.label}
             </Link>
           </p>
         </section>
-      </div>
-    </main>
+      </main>
+      <AuthWaves />
+    </div>
   )
 }
