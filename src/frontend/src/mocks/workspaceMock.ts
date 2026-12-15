@@ -187,7 +187,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[4].title,
       kind: 'EFFECTIVE',
       date: isoDate(now - 2 * DAY),
-      description: 'Mốc đã qua: không được hiện trên trang Tổng quan.',
+      description: 'Past milestone: must not appear on the overview page.',
     },
     {
       id: 'm-demo-1',
@@ -195,7 +195,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[0].title,
       kind: 'EFFECTIVE',
       date: isoDate(now + 3 * DAY),
-      description: 'Mức thuế mới áp dụng với hàng nhập cảng từ ngày này.',
+      description: 'New tariff rates apply to goods entering port from this date.',
     },
     {
       id: 'm-demo-2',
@@ -203,7 +203,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[4].title,
       kind: 'DEADLINE',
       date: isoDate(now + 10 * DAY),
-      description: 'Hạn chót gửi ý kiến về danh sách miễn trừ.',
+      description: 'Deadline for public comments on the exclusion list.',
     },
     {
       id: 'm-demo-3',
@@ -211,7 +211,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[3].title,
       kind: 'EFFECTIVE',
       date: isoDate(now + 24 * DAY),
-      description: 'Quy định kiểm soát xuất khẩu áp dụng cho đơn hàng ký sau ngày này.',
+      description: 'Export control rule applies to orders signed after this date.',
     },
   ]
   return { analyses, milestones }
