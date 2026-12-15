@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - "src/frontend/**"
-      - "butterflynomics-design-system/**"
+      - "src/design-system/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
       - "src/frontend/**"
-      - "butterflynomics-design-system/**"
+      - "src/design-system/**"
   workflow_dispatch:
 
 jobs:

@@ -7,10 +7,10 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
-const ds = path.resolve(dir, '../../butterflynomics-design-system')
+const ds = path.resolve(dir, '../design-system')
 
 /**
- * Design System bundle.css bắt đầu bằng một mảnh @import bị cắt (lỗi DS-1, xem docs/specs/001).
+ * Design System bundle.css bắt đầu bằng một mảnh @import bị cắt (lỗi DS-1).
  * Tailwind tự gộp @import nên không đi qua transform của Vite; ta nhúng bản đã cắt mảnh hỏng
  * vào index.css ngay trong bộ nhớ. Không sửa tệp nguồn của Design System.
  */
@@ -51,13 +51,23 @@ function dsFavicon(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Chế độ mock (pnpm dev:mock = vite --mode mock): Vite thay __MOCK_API__ bằng true/false
+  // ngay trong từng file, nên ở bản build thật nhánh mock thành code chết và bị loại hẳn.
+  define: { __MOCK_API__: JSON.stringify(mode === 'mock') },
   plugins: [dsBundleFix(), dsFavicon(), react(), tailwindcss()],
   resolve: { alias: { '@ds': ds, '@': path.resolve(dir, 'src') } },
   server: {
     fs: { allow: [dir, ds] },
     // Trong Docker trên Windows, thư mục mount không phát sự kiện thay đổi tệp nên cần polling.
-    watch: process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
+    watch:
+      process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     environment: 'jsdom',
@@ -65,4 +75,4 @@ export default defineConfig({
     css: false,
     globals: true,
   },
-})
+}))

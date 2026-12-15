@@ -8,20 +8,19 @@ Butterflynomics is an analysis and explanation tool for US economic news. It tur
 
 **Status:** MVP under development. The landing page, the login and signup pages, and a login API are built. The analysis features are not implemented yet.
 
-![Butterflynomics landing page](assets/landing.png)
+![Butterflynomics landing page](docs/assets/landing.png)
 
 *The landing page. The propagation map shows illustrative data, not real data.*
 
-See the [product proposal](docs/butterflynomics-mvp-proposal-v0.3.md) for details.
+See the [product proposal](docs/product/butterflynomics-mvp-proposal-v0.3.md) for details.
 
 ## Repository layout
 
 ```
-src/
-  frontend/                       Vite, React, TypeScript
-  backend/                        Spring Boot (Java 21), PostgreSQL
-butterflynomics-design-system/    Design tokens, components, fonts, logo
-docs/                             Product proposal
-assets/                           README images
-docker-compose.yml                Runs frontend, backend and PostgreSQL locally
+src/                    Code
+  frontend/             Vite, React, TypeScript
+  backend/              Spring Boot (Java 21), PostgreSQL
+  design-system/        Design tokens, components, fonts, logo
+docs/                   Requirements, architecture and flow documentation
+docker-compose.yml      Runs frontend, backend and PostgreSQL locally
 ```

@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
-    "paths": { "@/*": ["./src/*"], "@ds/*": ["../../butterflynomics-design-system/*"] }
+    "paths": { "@/*": ["./src/*"], "@ds/*": ["../design-system/*"] }
   },
   "include": ["src", "tests", "vite.config.ts"]
 }

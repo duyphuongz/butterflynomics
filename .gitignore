@@ -1,9 +1,7 @@
-# Giữ ở máy, không đưa lên GitHub
-# docs/: chỉ đưa proposal
-/docs/*
-!/docs/butterflynomics-mvp-proposal-*.md
-# Quy tắc và cấu hình cho Agent
-/agent-rules/
+# docs/ là tài liệu chính thức, đưa lên GitHub toàn bộ.
+
+# Giữ ở máy, không đưa lên GitHub: tài liệu làm việc, quy tắc và cấu hình cho Agent
+/agents/
 /AGENTS.md
 /CLAUDE.md
 /.claude/
@@ -31,4 +29,3 @@ shots/
 *.iml
 .DS_Store
 Thumbs.db
-/src/backend/docs/

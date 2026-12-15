@@ -14,13 +14,15 @@ services:
     command: sh -c "npm install -g pnpm@12 && pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0"
     environment:
       VITE_USE_POLLING: "true"
+      # Trong mạng của compose, backend tên là "api" (khai báo ở src/backend/docker-compose.yml).
+      VITE_API_PROXY_TARGET: http://api:8080
     ports:
       - "5173:5173"
     volumes:
       # Mount mã nguồn để sửa trên máy là thấy ngay trong container.
       - ./src/frontend:/app/src/frontend
-      # Frontend nạp Design System qua alias @ds (../../butterflynomics-design-system).
-      - ./butterflynomics-design-system:/app/butterflynomics-design-system:ro
+      # Frontend nạp Design System qua alias @ds (../design-system, tức src/design-system).
+      - ./src/design-system:/app/src/design-system:ro
       # node_modules nằm trong volume riêng, không lẫn với bản cài trên Windows.
       - web-node-modules:/app/src/frontend/node_modules
 
