@@ -88,7 +88,7 @@ The full design is in the [MVP proposal](docs/product/butterflynomics-mvp-propos
 ## Engineering highlights
 
 - **Clean Architecture with domain-driven design.** The backend is split into four Maven modules with dependencies pointing inward. Domain rules live in value objects such as `Email` and `PasswordHash`, with no framework code.
-- **Token lifecycle done properly.** Short-lived access tokens stay in memory only. Refresh tokens rotate on every use, so a reused token is rejected. The frontend client refreshes shortly before expiry, retries once on `401`, and shares one refresh call between concurrent requests.
+- **Token lifecycle done properly.** Short-lived access tokens stay in memory only, and every refresh issues a new token pair. The frontend client refreshes shortly before expiry, retries once on `401`, and shares one refresh call between concurrent requests.
 - **Contract-first frontend.** Screens are built against typed API contracts and an in-browser mock backend that follows the same response format as the real API. The mock is excluded from production builds, and the backend implements the same contract.
 - **Evidence over fluency.** Inference is done by a deterministic algorithm, not by the LLM, so results are reproducible and what-if scenarios can be recomputed instantly.
 - **Accessible, bilingual interface.** Vietnamese and English, light and dark themes, keyboard support and reduced-motion support. The workspace scores 100 for accessibility in Lighthouse.
@@ -98,7 +98,7 @@ The full design is in the [MVP proposal](docs/product/butterflynomics-mvp-propos
 | Area | Status |
 |---|---|
 | Landing page | ✅ Done |
-| Authentication API: register, login, refresh-token rotation, current user, change password | ✅ Done |
+| Authentication API: register, login, refresh tokens, current user, change password | ✅ Done |
 | Frontend connected to the authentication API | ✅ Done |
 | Workspace shell and account page | ✅ Done |
 | Workspace overview | 🟡 Interface done against a mock API; backend endpoints in progress |
@@ -210,7 +210,7 @@ All responses use one envelope: `{ success, statusCode, data, error }`.
 |---|---|---|---|
 | `POST` | `/api/auth/register` | — | Create an account and return tokens |
 | `POST` | `/api/auth/login` | — | Sign in and return tokens |
-| `POST` | `/api/auth/refresh` | — | Exchange a refresh token for a new pair; the old one stops working |
+| `POST` | `/api/auth/refresh` | — | Exchange a refresh token for a new token pair |
 | `GET` | `/api/me` | Bearer | Current user |
 | `POST` | `/api/auth/change-password` | Bearer | Change the password |
 
@@ -226,7 +226,7 @@ The workspace overview defines seven further endpoints (quota, analyses, breakin
 
 ## Roadmap
 
-- [x] Authentication with refresh-token rotation
+- [x] Authentication with access and refresh tokens
 - [x] Workspace shell and overview interface
 - [ ] Bitemporal knowledge-graph data model and evidence store
 - [ ] Ingestion of SEC EDGAR filings: revenue by region, debt ratios, supply relationships
