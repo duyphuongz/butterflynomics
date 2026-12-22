@@ -21,6 +21,11 @@ bfn:
       secret: ${BFN_JWT_SECRET}
       access-expires-in-seconds: 1800      # 30 phút
       refresh-expires-in-seconds: 1209600  # 14 ngày
+  news:
+    tinyfish:
+      base-url: https://api.search.tinyfish.ai
+      # Bỏ trống thì app vẫn chạy, chỉ khối Tin nóng báo lỗi.
+      api-key: ${BFN_TINYFISH_API_KEY:}
 
 management:
   endpoints:

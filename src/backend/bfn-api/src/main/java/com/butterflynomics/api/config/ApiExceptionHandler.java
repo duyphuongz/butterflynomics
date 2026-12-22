@@ -23,6 +23,8 @@ import com.butterflynomics.application.auth.exceptions.InvalidCredentialsExcepti
 import com.butterflynomics.application.auth.exceptions.InvalidRefreshTokenException;
 import com.butterflynomics.application.auth.exceptions.InvalidRegisterException;
 import com.butterflynomics.application.auth.exceptions.UserNotFoundException;
+import com.butterflynomics.application.news.exceptions.NewsUnavailableException;
+import com.butterflynomics.application.news.exceptions.StoryNotFoundException;
 import com.butterflynomics.domain.user.ConfirmPasswordNotMatchedException;
 import com.butterflynomics.domain.user.InvalidDomainValueException;
 import com.butterflynomics.domain.user.InvalidEmailException;
@@ -106,5 +108,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ApiResponse<Void>> unexpected(Exception ex) {
         log.error("Unexpected error", ex); // chi tiết chỉ nằm trong log
         return ApiResponse.error(ErrorCode.INTERNAL_ERROR, "Something went wrong", List.of());
+    }
+
+    @ExceptionHandler(StoryNotFoundException.class)
+    ResponseEntity<ApiResponse<Void>> storyNotFound(StoryNotFoundException ex) {
+        return ApiResponse.error(ErrorCode.NOT_FOUND, ex.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(NewsUnavailableException.class)
+    ResponseEntity<ApiResponse<Void>> newsUnavailable(NewsUnavailableException ex) {
+        log.warn("News source unavailable", ex); // lý do thật chỉ nằm trong log
+        return ApiResponse.error(ErrorCode.SERVICE_UNAVAILABLE, "News is temporarily unavailable", List.of());
     }
 }
