@@ -94,7 +94,7 @@ it('lỗi danh sách không hiện chào mừng, giữ tin nóng và thử lại
   localStorage.removeItem('bfn.mock.fail')
   await userEvent.click(recent().getByRole('button', { name: copy.retry }))
   expect(await screen.findByText(copy.scored(7, 10))).toBeInTheDocument()
-  expect(mockFetch.mock.calls.filter(([url]) => url.includes('/news/'))).toHaveLength(1)
+  expect(mockFetch.mock.calls.filter(([url]) => url.includes('/news/hot?'))).toHaveLength(1)
 })
 
 it('gửi link bằng Ctrl+Enter, tải lại hạn mức khi xong rồi dừng tự làm mới', async () => {

@@ -38,13 +38,14 @@ export function submitAnalysis(input: NewAnalysisRequest) {
 
 /** Tin nóng: dữ liệu chung, không cần đăng nhập. */
 export function getHotNews(limit = 3) {
-  return request<HotNews>(`/news/hot?limit=${limit}`)
+  return request<HotNews>(`/news/hot?limit=${limit}`, { auth: true })
 }
 
 /** Các bài trong một cụm tin nóng, mới đăng trước. Gọi khi người dùng mở danh sách. */
-export async function getClusterArticles(clusterId: string, limit = 50) {
+export async function getClusterArticles(clusterId: string, limit = 100) {
   const page = await request<ItemList<ClusterArticle>>(
     `/news/hot/${encodeURIComponent(clusterId)}/articles?limit=${limit}`,
+    { auth: true },
   )
   return page.items
 }

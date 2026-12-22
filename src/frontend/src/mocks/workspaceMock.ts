@@ -231,6 +231,7 @@ export function mockHotNews(now: number): HotNews {
         sourceCount: 18,
         firstSeenAt: iso(now - 6 * HOUR),
         representativeUrl: 'https://example.com/news/us-eu-reciprocal-tariff-talks',
+        imageUrl: null,
         analysisId: 'sys-h-1',
       },
       {
@@ -242,6 +243,7 @@ export function mockHotNews(now: number): HotNews {
         sourceCount: 11,
         firstSeenAt: iso(now - 3 * HOUR),
         representativeUrl: 'https://example.com/news/semiconductor-equipment-export-rule',
+        imageUrl: null,
         analysisId: null,
       },
       {
@@ -253,6 +255,7 @@ export function mockHotNews(now: number): HotNews {
         sourceCount: 6,
         firstSeenAt: iso(now - 14 * HOUR),
         representativeUrl: 'https://example.com/news/fed-officials-rate-cut-timing',
+        imageUrl: null,
         analysisId: null,
       },
       {
@@ -264,6 +267,8 @@ export function mockHotNews(now: number): HotNews {
         sourceCount: 5,
         firstSeenAt: iso(now - 20 * HOUR),
         representativeUrl: 'https://example.com/news/agriculture-exporter-support',
+        // Backend giả không gọi ra ngoài: dùng ảnh chủ đề.
+        imageUrl: null,
         analysisId: null,
       },
     ],
@@ -359,6 +364,7 @@ export function mockClusterArticles(clusterId: string, now: number): ClusterArti
       url: `https://example.com/${slug}/${clusterId}-${i + 1}`,
       // Bài mới nhất trước, rải đều từ lúc cụm xuất hiện tới lần cập nhật gần nhất.
       publishedAt: iso(last - ((last - first) * i) / Math.max(1, cluster.articleCount - 1)),
+      imageUrl: null,
     }
   })
 }
@@ -508,6 +514,7 @@ export function handleWorkspaceRequest(
   now = Date.now(),
 ): Response | null {
   if (method === 'GET' && path === '/api/news/hot') {
+    if (!user) return unauthorized()
     if (failing('news')) return unavailable()
     const news = mockHotNews(now)
     return ok({ ...news, items: news.items.slice(0, limitParam(params, 3)) })
@@ -515,6 +522,7 @@ export function handleWorkspaceRequest(
 
   const articles = /^\/api\/news\/hot\/([^/]+)\/articles$/.exec(path)
   if (method === 'GET' && articles) {
+    if (!user) return unauthorized()
     if (failing('articles')) return unavailable()
     const items = mockClusterArticles(decodeURIComponent(articles[1]), now)
     if (!items) return fail(404, 'NOT_FOUND', 'Cluster not found')

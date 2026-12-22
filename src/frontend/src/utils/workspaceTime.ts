@@ -19,6 +19,16 @@ export function relativeTime(iso: string, language: Language, now = Date.now()) 
   }).format(amount, unit)
 }
 
+export function dateTime(iso: string, language: Language) {
+  return new Date(iso).toLocaleString(language, {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+}
+
 export function localTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-GB', {
     hour: '2-digit',

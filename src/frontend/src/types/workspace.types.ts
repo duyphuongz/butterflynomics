@@ -59,14 +59,15 @@ export type HotCluster = {
   firstSeenAt: string
   /** Bài đại diện, dùng cho nút "Phân tích tin này". */
   representativeUrl: string
+  /** Ảnh bìa, link tới máy chủ bên ngoài. null thì dùng ảnh chủ đề. */
+  imageUrl: string | null
   /** Có giá trị khi hệ thống đã tự phân tích cụm này. */
   analysisId: string | null
 }
 
 /**
  * Một bài báo trong cụm tin nóng (GET /api/news/hot/{clusterId}/articles).
- * Không có ảnh: hệ thống không lưu hay tải ảnh của tòa soạn (bản quyền, và frontend không
- * gọi ra ngoài). Ảnh minh họa, nếu có, do frontend chọn từ ảnh chủ đề lưu cục bộ.
+ * Ảnh là link do nguồn tin trả về, hệ thống không lưu ảnh.
  */
 export type ClusterArticle = {
   id: string
@@ -75,6 +76,8 @@ export type ClusterArticle = {
   publisher: string
   url: string
   publishedAt: string
+  /** null thì dùng ảnh chủ đề. */
+  imageUrl: string | null
 }
 
 export type HotNews = {

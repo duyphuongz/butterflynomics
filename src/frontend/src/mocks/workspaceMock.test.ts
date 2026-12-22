@@ -113,24 +113,33 @@ describe('workspaceMock', () => {
     expect(Number(res.headers.get('Retry-After'))).toBeGreaterThan(0)
   })
 
-  it('bài trong cụm: đúng số bài, đúng số tòa soạn, mới nhất trước, không cần đăng nhập', async () => {
-    const news = await data(call('GET', '/api/news/hot', null))
+  it('bài trong cụm: đúng số bài, đúng số tòa soạn, mới nhất trước', async () => {
+    const news = await data(call('GET', '/api/news/hot', demo))
     const cluster = news.items[0]
-    const { items } = await data(call('GET', `/api/news/hot/${cluster.id}/articles`, null))
+    const { items } = await data(call('GET', `/api/news/hot/${cluster.id}/articles`, demo))
     expect(items).toHaveLength(cluster.articleCount)
     expect(new Set(items.map((a: { publisher: string }) => a.publisher)).size).toBe(
       cluster.sourceCount,
     )
     expect(new Set(items.map((a: { title: string }) => a.title)).size).toBe(items.length)
     expect(items[0].publishedAt >= items[items.length - 1].publishedAt).toBe(true)
-    expect(Object.keys(items[0]).sort()).toEqual(['id', 'publishedAt', 'publisher', 'title', 'url'])
-    expect(call('GET', '/api/news/hot/khong-co/articles', null).status).toBe(404)
+    expect(Object.keys(items[0]).sort()).toEqual([
+      'id',
+      'imageUrl',
+      'publishedAt',
+      'publisher',
+      'title',
+      'url',
+    ])
+    expect(call('GET', '/api/news/hot/khong-co/articles', demo).status).toBe(404)
   })
 
-  it('tin nóng không cần đăng nhập và tôn trọng limit', async () => {
-    const news = await data(call('GET', '/api/news/hot?limit=2', null))
+  it('tin nóng cần đăng nhập và tôn trọng limit', async () => {
+    const news = await data(call('GET', '/api/news/hot?limit=2', demo))
     expect(news.items).toHaveLength(2)
     expect(news.updatedAt).toBeTypeOf('string')
+    expect(call('GET', '/api/news/hot', null).status).toBe(401)
+    expect(call('GET', '/api/news/hot/h-1/articles', null).status).toBe(401)
   })
 
   it('/api/me/* không có token: 401 body rỗng', async () => {
@@ -141,7 +150,7 @@ describe('workspaceMock', () => {
 
   it('bfn.mock.fail làm đúng khối đó trả 503, khối khác vẫn chạy', () => {
     localStorage.setItem('bfn.mock.fail', 'news, ledger')
-    expect(call('GET', '/api/news/hot', null).status).toBe(503)
+    expect(call('GET', '/api/news/hot', demo).status).toBe(503)
     expect(call('GET', '/api/me/ledger-results', demo).status).toBe(503)
     expect(call('GET', '/api/me/analyses', demo).status).toBe(200)
   })

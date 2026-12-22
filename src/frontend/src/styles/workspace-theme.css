@@ -154,7 +154,6 @@
   color: var(--primary-foreground);
 }
 
-:root.dark [data-slot='button'][data-variant='default']:not(:disabled):not(:focus-visible),
 :root.dark .landing-page .button.primary {
   box-shadow: var(--cobalt-shadow);
 }
@@ -218,7 +217,7 @@
   box-shadow:
     0 0 5px currentColor,
     0 0 12px color-mix(in srgb, currentColor 75%, transparent);
-  animation: news-blink 1s steps(1, end) infinite;
+  animation: news-blink 2s steps(1, end) infinite;
 }
 
 /* Khi giảm chuyển động, giữ nhịp bật tắt của đèn và bỏ vòng sáng lan ra. */
@@ -229,7 +228,7 @@
     border: 1px solid currentColor;
     border-radius: inherit;
     content: '';
-    animation: news-halo 1s ease-out infinite;
+    animation: news-halo 2s ease-out infinite;
   }
 }
 

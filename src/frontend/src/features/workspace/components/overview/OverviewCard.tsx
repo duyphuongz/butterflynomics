@@ -43,13 +43,7 @@ export function ReadError({ error, reload }: Pick<ResourceState<unknown>, 'error
       <span className="min-w-32 flex-1">
         {errorCode(error) === NETWORK ? copy.errors.network : copy.errors.server}
       </span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="dark:text-foreground"
-        onClick={reload}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={reload}>
         <RotateCw aria-hidden />
         {copy.retry}
       </Button>

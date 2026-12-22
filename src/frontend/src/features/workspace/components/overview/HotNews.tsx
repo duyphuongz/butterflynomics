@@ -3,39 +3,28 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useOverviewContent } from '@/features/workspace/content'
 import { getHotNews } from '@/features/workspace/services/overviewApi'
+import { topicPhoto } from '@/features/workspace/topicPhotos'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useResource } from '@/hooks/useResource'
 import type { HotCluster } from '@/types/workspace.types'
+import { dateTime } from '@/utils/workspaceTime'
 import { NewsCoverage } from './NewsCoverage'
+import { NewsPhoto } from './NewsPhoto'
 import { ListCard } from './OverviewCard'
 import { RelativeTime } from './RelativeTime'
 import { type SubmissionProps, useSubmitAnalysis } from './useSubmitAnalysis'
 
-// Tách cả ảnh và tiêu đề minh họa khỏi bản build dùng API thật.
-const mockCoverage = __MOCK_API__ ? (await import('@/mocks/newsCoverage')).mockCoverage : undefined
-
-function Story({
-  story,
-  updatedAt,
-  ...props
-}: SubmissionProps & { story: HotCluster; updatedAt: string }) {
+function Story({ story, ...props }: SubmissionProps & { story: HotCluster }) {
   const copy = useOverviewContent()
-  const language = useLanguage()
-  const label = copy.coverage(story.articleCount, story.sourceCount)
-  const coverage = mockCoverage?.(story, updatedAt, language)
   const { submit, disabled, sending, message } = useSubmitAnalysis(props)
   return (
     <li className="flex flex-col justify-center gap-2.5 py-4 first:pt-0 last:pb-0 lg:gap-1.5 lg:py-3">
       <div className="flex items-start gap-3">
-        {coverage && (
-          <img
-            src={coverage.cover}
-            alt=""
-            width={112}
-            height={76}
-            className="aspect-[3/2] h-auto w-20 shrink-0 rounded-lg object-cover object-[50%_32%] sm:w-28 lg:w-24"
-          />
-        )}
+        <NewsPhoto
+          src={story.imageUrl}
+          fallback={topicPhoto(story.family)}
+          className="w-20 sm:w-28 lg:w-24"
+        />
         <div className="flex min-w-0 flex-col gap-2 lg:gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
             <Badge
@@ -52,11 +41,7 @@ function Story({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <div className="flex flex-wrap items-center gap-1.5">
-          {coverage ? (
-            <NewsCoverage title={story.title} label={label} articles={coverage.articles} />
-          ) : (
-            label
-          )}
+          <NewsCoverage story={story} />
           <span aria-hidden>·</span>
           <RelativeTime iso={story.firstSeenAt} />
         </div>
@@ -70,7 +55,6 @@ function Story({
             type="button"
             size="sm"
             variant="outline"
-            className="rounded-lg text-foreground"
             disabled={disabled}
             aria-busy={sending}
             onClick={() => void submit({ type: 'URL', url: story.representativeUrl })}
@@ -90,6 +74,7 @@ function Story({
 
 export function HotNews({ wide, ...props }: SubmissionProps & { wide: boolean }) {
   const copy = useOverviewContent()
+  const language = useLanguage()
   const news = useResource(() => getHotNews(3))
   return (
     <ListCard
@@ -113,12 +98,12 @@ export function HotNews({ wide, ...props }: SubmissionProps & { wide: boolean })
           ) : (
             <ul className="grid flex-1 divide-y">
               {data.items.map((story) => (
-                <Story key={story.id} story={story} updatedAt={data.updatedAt} {...props} />
+                <Story key={story.id} story={story} {...props} />
               ))}
             </ul>
           )}
           <p className="text-xs text-ink-muted">
-            {copy.updated} <RelativeTime iso={data.updatedAt} />
+            {copy.lastUpdated(dateTime(data.updatedAt, language))}
           </p>
         </>
       )}
