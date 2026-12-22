@@ -2,3 +2,4 @@
 export { WorkspaceLayout } from './components/WorkspaceLayout'
 export { OverviewPage } from './components/OverviewPage'
 export { AccountPage } from './components/AccountPage'
+export { SettingsPage } from './components/SettingsPage'

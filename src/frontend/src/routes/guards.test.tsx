@@ -19,11 +19,11 @@ function renderAt(path: string) {
     [
       {
         element: <RequireAuth />,
-        children: [{ path: '/khong-gian', element: <p>Trang riêng</p> }],
+        children: [{ path: '/workspace', element: <p>Trang riêng</p> }],
       },
       {
         element: <GuestOnly />,
-        children: [{ path: '/dang-nhap', element: <p>Form đăng nhập</p> }],
+        children: [{ path: '/login', element: <p>Form đăng nhập</p> }],
       },
       { path: '*', element: <Here /> },
     ],
@@ -37,19 +37,19 @@ afterEach(() => vi.mocked(useSession).mockReset())
 describe('RequireAuth', () => {
   it('unknown: hiện khung chờ, không chuyển trang', () => {
     setSession({ status: 'unknown' })
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     expect(screen.getByText(sessionContent.pending)).toBeInTheDocument()
   })
 
   it('anonymous: chuyển sang đăng nhập kèm next', () => {
     setSession({ status: 'anonymous' })
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     expect(screen.getByText('Form đăng nhập')).toBeInTheDocument()
   })
 
   it('authenticated: hiện trang', () => {
     setSession(USER)
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     expect(screen.getByText('Trang riêng')).toBeInTheDocument()
   })
 })
@@ -57,19 +57,19 @@ describe('RequireAuth', () => {
 describe('GuestOnly', () => {
   it('đã đăng nhập, next hợp lệ: đi tới next', () => {
     setSession(USER)
-    renderAt('/dang-nhap?next=%2Fbao-cao%2F1')
+    renderAt('/login?next=%2Fbao-cao%2F1')
     expect(screen.getByTestId('here')).toHaveTextContent('/bao-cao/1')
   })
 
   it('đã đăng nhập, next trỏ ra site khác: bỏ next, về workspace', () => {
     setSession(USER)
-    renderAt('/dang-nhap?next=%2F%2Ftrang-la.com')
+    renderAt('/login?next=%2F%2Ftrang-la.com')
     expect(screen.getByText('Trang riêng')).toBeInTheDocument()
   })
 
   it('chưa đăng nhập: hiện form', () => {
     setSession({ status: 'anonymous' })
-    renderAt('/dang-nhap')
+    renderAt('/login')
     expect(screen.getByText('Form đăng nhập')).toBeInTheDocument()
   })
 })

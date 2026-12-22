@@ -1,6 +1,5 @@
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import mark from '@ds/assets/Logo/butterflynomics-mark.svg?url'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -22,18 +21,11 @@ import { useWorkspaceContent } from '@/features/workspace/content'
 // Nút "New Conversation", ô tìm kiếm và thẻ "Latest change" của template chưa có chức năng
 // thật phía sau: chỉ hiện ở chế độ mock (pnpm dev:mock) để xem giao diện đầy đủ.
 export function AppSidebar({ pathname }: { pathname?: string }) {
-  const { workspace, mock } = useWorkspaceContent()
+  const { mock } = useWorkspaceContent()
   const { footerNavLinks, navGroups } = useNavigation()
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader className="h-14 flex-row items-center justify-end">
-        <SidebarMenuButton asChild className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-          <Link to={ROUTES.home} aria-label={workspace.brandLabel}>
-            {/* Logo dùng đúng file SVG của Design System (không vẽ lại). */}
-            <img src={mark} alt="" className="size-5 shrink-0" />
-            <span className="font-medium">{workspace.brand}</span>
-          </Link>
-        </SidebarMenuButton>
         <CustomSidebarTrigger />
       </SidebarHeader>
       <SidebarContent className="workspace-scroll overscroll-contain">
@@ -69,23 +61,25 @@ export function AppSidebar({ pathname }: { pathname?: string }) {
       </SidebarContent>
       <SidebarFooter>
         {__MOCK_API__ && <LatestChange />}
-        <SidebarMenu className={__MOCK_API__ ? 'mt-2' : undefined}>
-          {footerNavLinks.map((item) => (
-            <SidebarMenuItem key={item.path}>
-              <SidebarMenuButton
-                asChild
-                className="text-muted-foreground"
-                isActive={item.path === pathname}
-                size="sm"
-              >
-                <Link to={item.path ?? ROUTES.home}>
-                  {item.icon}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+        {footerNavLinks.length > 0 && (
+          <SidebarMenu className={__MOCK_API__ ? 'mt-2' : undefined}>
+            {footerNavLinks.map((item) => (
+              <SidebarMenuItem key={item.path}>
+                <SidebarMenuButton
+                  asChild
+                  className="text-muted-foreground"
+                  isActive={item.path === pathname}
+                  size="sm"
+                >
+                  <Link to={item.path ?? ROUTES.home}>
+                    {item.icon}
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        )}
       </SidebarFooter>
     </Sidebar>
   )

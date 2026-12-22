@@ -3,15 +3,13 @@ import { useLanguage } from '@/hooks/useLanguage'
 // Nội dung không gian làm việc (workspace): khung, trang Tổng quan, trang Tài khoản.
 
 export const workspace = {
-  brand: 'Butterflynomics',
-  brandLabel: 'Butterflynomics, về trang chủ',
   nav: {
     openSidebar: 'Mở thanh bên',
     closeSidebar: 'Đóng thanh bên',
     overview: 'Tổng quan',
     personalGroup: 'Cá nhân',
     account: 'Tài khoản',
-    home: 'Về trang chủ',
+    settings: 'Cài đặt',
   },
   mockBadge: 'Chế độ mock',
   userMenu: {
@@ -100,6 +98,21 @@ export const workspace = {
     infoTitle: 'Thông tin',
     email: 'Email',
   },
+  settings: {
+    title: 'Cài đặt',
+    description: 'Giao diện và ngôn ngữ của ứng dụng, lưu trên trình duyệt này.',
+    themeTitle: 'Độ sáng',
+    themeDescription: 'Phím D cũng đổi nhanh giữa sáng và tối.',
+    themeLabel: 'Chế độ hiển thị',
+    light: 'Sáng',
+    dark: 'Tối',
+    system: 'Theo hệ thống',
+    languageTitle: 'Ngôn ngữ',
+    languageDescription: 'Áp dụng cho toàn bộ giao diện.',
+    languageLabel: 'Ngôn ngữ giao diện',
+    vi: 'Tiếng Việt',
+    en: 'English',
+  },
 }
 
 export const changePassword = {
@@ -128,15 +141,13 @@ export const changePassword = {
 }
 
 const workspaceEn: typeof workspace = {
-  brand: workspace.brand,
-  brandLabel: 'Butterflynomics, back to home',
   nav: {
     openSidebar: 'Open sidebar',
     closeSidebar: 'Close sidebar',
     overview: 'Overview',
     personalGroup: 'Personal',
     account: 'Account',
-    home: 'Back to home',
+    settings: 'Settings',
   },
   mockBadge: 'Mock mode',
   userMenu: {
@@ -229,6 +240,21 @@ const workspaceEn: typeof workspace = {
     description: 'Sign-in details and security.',
     infoTitle: 'Account details',
     email: 'Email',
+  },
+  settings: {
+    title: 'Settings',
+    description: 'Appearance and language of the app, saved in this browser.',
+    themeTitle: 'Brightness',
+    themeDescription: 'The D key also switches quickly between light and dark.',
+    themeLabel: 'Display mode',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Match system',
+    languageTitle: 'Language',
+    languageDescription: 'Applies to the whole interface.',
+    languageLabel: 'Interface language',
+    vi: 'Tiếng Việt',
+    en: 'English',
   },
 }
 

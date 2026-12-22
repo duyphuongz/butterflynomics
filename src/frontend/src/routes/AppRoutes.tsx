@@ -23,7 +23,7 @@ export const routes: RouteObject[] = [
       {
         // Layout route: khung workspace bọc các trang con.
         // lazy: mã workspace (sidebar, biểu đồ recharts…) nằm ở chunk riêng, chỉ tải khi vào
-        // /khong-gian. Người chỉ xem landing không phải tải phần này.
+        // /workspace. Người chỉ xem landing không phải tải phần này.
         path: ROUTES.workspace,
         HydrateFallback: RouteLoading,
         lazy: async () => ({ Component: (await import('@/pages/Workspace')).Workspace }),
@@ -38,6 +38,12 @@ export const routes: RouteObject[] = [
             path: ROUTES.workspaceAccount,
             lazy: async () => ({
               Component: (await import('@/pages/WorkspaceAccount')).WorkspaceAccount,
+            }),
+          },
+          {
+            path: ROUTES.workspaceSettings,
+            lazy: async () => ({
+              Component: (await import('@/pages/WorkspaceSettings')).WorkspaceSettings,
             }),
           },
         ],

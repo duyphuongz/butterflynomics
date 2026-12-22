@@ -209,12 +209,12 @@ describe('Trang chủ', () => {
     const end = container.querySelector('.site-header .actions') as HTMLElement
     const links = within(end).getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(['Đăng nhập', 'Đăng ký'])
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/dang-nhap', '/dang-ky'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/login', '/signup'])
     expect(within(end).queryByText('Dùng thử')).not.toBeInTheDocument()
   })
 
   it('trang đăng ký có logo về trang chủ, không có TopBar', () => {
-    const { container } = renderAt('/dang-ky')
+    const { container } = renderAt('/signup')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Đăng ký')
     expect(container.querySelector('header.site-header')).not.toBeInTheDocument()
     expect(container.querySelectorAll('[data-slot="button"][data-variant="default"]')).toHaveLength(
@@ -227,7 +227,7 @@ describe('Trang chủ', () => {
   })
 
   it('chuyển qua lại giữa đăng nhập và đăng ký', async () => {
-    renderAt('/dang-nhap')
+    renderAt('/login')
     expect(screen.getByText('Chưa có tài khoản?')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Đăng ký' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Đăng ký')
@@ -289,9 +289,9 @@ describe('Trang chủ', () => {
     const end = container.querySelector('.site-header .actions') as HTMLElement
     const links = within(end).getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(['Không gian làm việc'])
-    expect(links[0]).toHaveAttribute('href', '/khong-gian')
+    expect(links[0]).toHaveAttribute('href', '/workspace')
     expect(screen.getAllByRole('link', { name: 'Không gian làm việc' })).toHaveLength(3)
-    expect(container.querySelector('a[href="/dang-ky"]')).toBeNull()
+    expect(container.querySelector('a[href="/signup"]')).toBeNull()
   })
 
   it('404 cho đường dẫn lạ', () => {

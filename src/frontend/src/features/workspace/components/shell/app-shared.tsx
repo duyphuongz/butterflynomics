@@ -3,7 +3,6 @@ import {
   ActivityIcon,
   BarChart3Icon,
   HelpCircleIcon,
-  HouseIcon,
   LayoutGridIcon,
   ListChecksIcon,
   MessageSquareTextIcon,
@@ -42,7 +41,10 @@ function buildNavigation({ workspace, mock }: typeof workspaceContent.vi) {
     },
     {
       label: workspace.nav.personalGroup,
-      items: [{ title: workspace.nav.account, path: ROUTES.workspaceAccount, icon: <UserIcon /> }],
+      items: [
+        { title: workspace.nav.account, path: ROUTES.workspaceAccount, icon: <UserIcon /> },
+        { title: workspace.nav.settings, path: ROUTES.workspaceSettings, icon: <Settings2Icon /> },
+      ],
     },
   ]
 
@@ -89,7 +91,6 @@ function buildNavigation({ workspace, mock }: typeof workspaceContent.vi) {
             { title: mock.billing, path: '#/workspace/billing' },
           ],
         },
-        { title: mock.settings, path: '#/settings', icon: <Settings2Icon /> },
       ],
     },
   ]
@@ -103,10 +104,7 @@ function buildNavigation({ workspace, mock }: typeof workspaceContent.vi) {
     ? [...appNavGroups, ...templateNavGroups]
     : appNavGroups
 
-  const footerNavLinks: SidebarNavItem[] = [
-    { title: workspace.nav.home, path: ROUTES.home, icon: <HouseIcon /> },
-    ...(__MOCK_API__ ? templateFooterLinks : []),
-  ]
+  const footerNavLinks: SidebarNavItem[] = [...(__MOCK_API__ ? templateFooterLinks : [])]
 
   /** Danh sách phẳng mọi mục, để header tìm tiêu đề trang hiện tại cho breadcrumb. */
   const navLinks: SidebarNavItem[] = [

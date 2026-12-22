@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +7,7 @@ import { LIMIT_STATEMENT } from '@/config/siteContent'
 import { bootstrapSession, signOut } from '@/features/auth'
 import { hero } from '@/features/landing/content'
 import { changePassword, workspace } from '@/features/workspace/content'
+import { initializeLanguage } from '@/hooks/useLanguage'
 import { handleWorkspaceRequest } from '@/mocks/workspaceMock'
 import { router as appRouter, routes } from '@/routes/AppRoutes'
 
@@ -38,6 +39,7 @@ beforeAll(async () => {
     import('@/pages/Workspace'),
     import('@/pages/WorkspaceOverview'),
     import('@/pages/WorkspaceAccount'),
+    import('@/pages/WorkspaceSettings'),
   ])
 })
 
@@ -92,11 +94,11 @@ async function fillChangePassword(oldPassword: string) {
 describe('Workspace: khung và Tổng quan', () => {
   it('giữ màu đã chọn khi về trang chủ và chỉ đổi bằng phím D trong workspace', async () => {
     localStorage.setItem('theme', 'dark')
-    await appRouter.navigate('/khong-gian/tai-khoan')
+    await appRouter.navigate('/workspace/account')
     const user = userEvent.setup()
     const { unmount } = render(<App />)
     try {
-      const home = await screen.findByRole('link', { name: workspace.nav.home })
+      await screen.findByLabelText(changePassword.oldPassword)
       expect(document.documentElement).toHaveClass('dark')
       await user.type(screen.getByLabelText(changePassword.oldPassword), 'd')
       expect(document.documentElement).toHaveClass('dark')
@@ -104,7 +106,7 @@ describe('Workspace: khung và Tổng quan', () => {
       await user.keyboard('d')
       expect(document.documentElement).toHaveClass('light')
       expect(localStorage.getItem('theme')).toBe('light')
-      await user.click(home)
+      await act(() => appRouter.navigate('/'))
       await screen.findByRole('heading', { level: 1, name: hero.title })
       await user.keyboard('d')
       expect(document.documentElement).toHaveClass('light')
@@ -115,7 +117,7 @@ describe('Workspace: khung và Tổng quan', () => {
   })
 
   it('trang Tổng quan có đúng một h1, tuyên bố giới hạn và menu thanh bên', async () => {
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     // Trang workspace tải lười (lazy): chờ trang hiện ra rồi mới kiểm tra.
     expect(
       await screen.findByRole('heading', { level: 1, name: workspace.overview.title }),
@@ -125,17 +127,18 @@ describe('Workspace: khung và Tổng quan', () => {
     expect(await screen.findByText(workspace.overview.welcome)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: workspace.nav.account })).toHaveAttribute(
       'href',
-      '/khong-gian/tai-khoan',
+      '/workspace/account',
     )
   })
 
   it('đặt nút đóng mở trong thanh bên và giữ tiêu điểm khi thu gọn', async () => {
     const user = userEvent.setup()
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     const toggle = await screen.findByRole('button', { name: workspace.nav.closeSidebar })
-    expect(toggle.closest('[data-sidebar="header"]')).toContainElement(
-      screen.getByRole('link', { name: workspace.brandLabel }),
-    )
+    expect(toggle.closest('[data-sidebar="header"]')).not.toBeNull()
+    // Không còn logo hay đường quay về trang chủ trong thanh bên.
+    expect(screen.queryByRole('link', { name: /Butterflynomics/ })).toBeNull()
+    expect(document.querySelector('[data-sidebar="sidebar"] a[href="/"]')).toBeNull()
     await user.click(toggle)
     expect(toggle).toHaveFocus()
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -146,15 +149,46 @@ describe('Workspace: khung và Tổng quan', () => {
   })
 
   it('menu thanh bên chuyển sang trang Tài khoản', async () => {
-    renderAt('/khong-gian')
+    renderAt('/workspace')
     await userEvent.click(await screen.findByRole('link', { name: workspace.nav.account }))
     expect(
       await screen.findByRole('heading', { level: 1, name: workspace.account.title }),
     ).toBeInTheDocument()
   })
 
+  it('trang Cài đặt đổi độ sáng và ngôn ngữ', async () => {
+    localStorage.setItem('theme', 'dark')
+    await appRouter.navigate('/workspace')
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    try {
+      await user.click(await screen.findByRole('link', { name: workspace.nav.settings }))
+      expect(
+        await screen.findByRole('heading', { level: 1, name: workspace.settings.title }),
+      ).toBeInTheDocument()
+      const theme = screen.getByRole('group', { name: workspace.settings.themeLabel })
+      expect(within(theme).getByRole('button', { name: workspace.settings.dark })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      await user.click(within(theme).getByRole('button', { name: workspace.settings.light }))
+      expect(document.documentElement).toHaveClass('light')
+      expect(localStorage.getItem('theme')).toBe('light')
+
+      const language = screen.getByRole('group', { name: workspace.settings.languageLabel })
+      await user.click(within(language).getByRole('button', { name: workspace.settings.en }))
+      expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
+    } finally {
+      unmount()
+      localStorage.clear()
+      initializeLanguage()
+      document.documentElement.classList.remove('light', 'dark')
+    }
+  })
+
   it('menu người dùng hiện email và đăng xuất về trang chủ', async () => {
-    const router = renderAt('/khong-gian')
+    const router = renderAt('/workspace')
     await userEvent.click(await screen.findByRole('button', { name: workspace.userMenu.label }))
     const menu = await screen.findByRole('menu')
     expect(within(menu).getByText(EMAIL)).toBeInTheDocument()
@@ -163,22 +197,22 @@ describe('Workspace: khung và Tổng quan', () => {
     expect(await screen.findByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
     expect(localStorage.getItem('bfn.refreshToken')).toBeNull()
 
-    await router.navigate('/khong-gian')
+    await router.navigate('/workspace')
     expect(await screen.findByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeInTheDocument()
-    expect(router.state.location.search).toBe('?next=%2Fkhong-gian')
+    expect(router.state.location.search).toBe('?next=%2Fworkspace')
   })
 })
 
 describe('Workspace: trang Tài khoản', () => {
   it('hiện email và nút đổi mật khẩu', async () => {
-    renderAt('/khong-gian/tai-khoan')
+    renderAt('/workspace/account')
     expect(await screen.findByText(EMAIL)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: changePassword.submit })).toBeInTheDocument()
   })
 
   it('sai mật khẩu cũ: lỗi hiện dưới ô mật khẩu hiện tại', async () => {
     changeResponse = () => fail(400, 'CURRENT_PASSWORD_INCORRECT')
-    renderAt('/khong-gian/tai-khoan')
+    renderAt('/workspace/account')
     await screen.findByLabelText(changePassword.oldPassword)
     await fillChangePassword('Sai!2345')
     const oldInput = screen.getByLabelText(changePassword.oldPassword)
@@ -188,7 +222,7 @@ describe('Workspace: trang Tài khoản', () => {
   })
 
   it('đổi mật khẩu thành công: thông báo và xóa trắng form', async () => {
-    renderAt('/khong-gian/tai-khoan')
+    renderAt('/workspace/account')
     await screen.findByLabelText(changePassword.oldPassword)
     await fillChangePassword('Cu!23456')
     expect(await screen.findByRole('status')).toHaveTextContent(changePassword.successTitle)

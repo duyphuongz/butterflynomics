@@ -11,7 +11,7 @@ import enLight from './overview-en-light.webp'
 import viDark from './overview-vi-dark.webp'
 import viLight from './overview-vi-light.webp'
 
-// Ảnh chụp /khong-gian bằng tài khoản demo trên máy tính và điện thoại.
+// Ảnh chụp /workspace bằng tài khoản demo trên máy tính và điện thoại.
 const screenshots = {
   vi: {
     light: { desktop: viLight, mobile: mobileViLight },
