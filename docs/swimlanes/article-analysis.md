@@ -7,65 +7,7 @@ A user pastes a news link and receives a report, which is also saved.
 | Status | Planned. This document describes the design. |
 | Requirements | `FR-ANL` |
 
-```mermaid
----
-config:
-  look: classic
-  theme: neutral
-  themeCSS: ".edgeLabel *{border-radius:0!important;rx:0!important}.outer-path g path{fill:#000!important}.arrowMarkerPath{d:path('M0 0L10 5L0 10M0 5H10');fill:none!important;stroke-width:1.6!important;stroke-dasharray:22.4 10!important}"
-  flowchart:
-    curve: linear
-    diagramPadding: 8
-    wrappingWidth: 260
-    minNodeWidth: 40
-    padding: 6
-    nodeSpacing: 0
-    rankSpacing: 20
----
-swimlane-beta LR
-    subgraph user["User"]
-        start@{ shape: f-circ, label: " " }
-        paste["Paste an<br/>article<br/>link"]
-        broken["See that<br/>the link<br/>is broken"]
-        paywall["See that the<br/>article is<br/>paywalled"]
-        typeTitle["Type the<br/>article<br/>title"]
-        read["Read the<br/>report"]
-        finish@{ shape: fr-circ, label: " " }
-    end
-    subgraph system["System"]
-        check["Check<br/>the link"]
-        link@{ shape: diam, label: "Link<br/>works?" }
-        paid@{ shape: diam, label: "Paywalled?" }
-        content["Read the<br/>article"]
-        keywords["Extract<br/>keywords<br/>from title"]
-        searchMajor["Search major<br/>free outlets<br/>(TinySearch)"]
-        enough@{ shape: diam, label: "3 articles<br/>found?" }
-        searchList["Search preset<br/>outlet list<br/>(TinySearch)"]
-        readMore["Read those<br/>articles<br/>(TinyFetch)"]
-        context["Combine<br/>into one<br/>context"]
-        output["Produce<br/>and save<br/>the report"]
-    end
-    subgraph ai["AI"]
-        analyze["Process the<br/>collected<br/>articles"]
-    end
-    subgraph db["Database"]
-        reports["«datastore»<br/>Reports"]
-    end
-
-    start --> paste --> check --> link
-    link -- "[no]" --> broken --> typeTitle
-    paid -- "[yes]" --> paywall --> typeTitle
-    link -- "[yes]" --> paid -- "[no]" --> content --> keywords
-    typeTitle --> keywords
-    keywords --> searchMajor --> enough
-    enough -- "[yes]" --> readMore
-    enough -- "[no]" --> searchList --> readMore
-    readMore --> context --> analyze --> output
-    output --> reports
-    output --> read --> finish
-    class start initial
-    classDef initial fill:#000,stroke:#000
-```
+![Article analysis swimlane diagram with the lanes User, System, AI and Database](images/article-analysis.png)
 
 [How to read the diagram](README.md#how-to-read-the-diagrams)
 

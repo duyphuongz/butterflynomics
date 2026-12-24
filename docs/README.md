@@ -18,7 +18,7 @@ This folder holds the official documentation for Butterflynomics: what the syste
 ## Conventions
 
 - Technical documents are written in English.
-- Diagrams use Mermaid so they render on GitHub and stay editable as text.
+- Swimlane diagrams are PNG images. Other diagrams use Mermaid so they render on GitHub and stay editable as text.
 - Requirements carry stable IDs (for example `FR-AUTH-01`). Architecture and flow documents reference those IDs.
 
 > Butterflynomics is an analysis and learning tool. Its output is not investment advice and does not predict stock prices.
