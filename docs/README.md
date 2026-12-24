@@ -11,6 +11,7 @@ This folder holds the official documentation for Butterflynomics: what the syste
 | [`requirements/srs.md`](requirements/srs.md) | Software Requirements Specification | Draft |
 | `architecture/` | System overview, backend and frontend architecture, data model, architecture decision records | Planned |
 | `flows/` | Step-by-step descriptions of system flows, with sequence diagrams and flowcharts | Planned |
+| [`swimlanes/`](swimlanes/README.md) | Swimlane diagrams, one document per function | Current |
 | [`product/butterflynomics-mvp-proposal-v0.3.md`](product/butterflynomics-mvp-proposal-v0.3.md) | Original MVP proposal (Vietnamese). To be superseded by the SRS. | Final |
 | `assets/` | Images used by the repository README | |
 
