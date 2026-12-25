@@ -1,5 +1,6 @@
+import type { ConfigChange } from '@/types/provider.types'
+import type { AnalysisDetail, AnalysisStep } from '@/types/analysis.types'
 import type {
-  AnalysisQuota,
   ClusterArticle,
   AnalysisSummary,
   EventFamily,
@@ -7,24 +8,48 @@ import type {
   LedgerResult,
   Milestone,
 } from '@/types/workspace.types'
+import { quotaState } from '@/features/billing/quota'
+import { adminScenario } from './adminMock'
+import { heldStart } from '@/mocks/admin/liveStore'
+import { loadProviders } from '@/mocks/admin/providerStore'
+import { budgetStop } from '@/mocks/admin/budget'
+import { gatewayResponse } from './billing/gateway'
+import { BILLING_PATHS, billingResponse, plansResponse } from './billing/handlers'
+import { limitPlanId } from './billing/subscription'
+import {
+  ledgerRows,
+  openRecord,
+  quotaOfRecord,
+  reusedRow,
+  type BillingRecord,
+} from './billing/ledger'
+import { billingScene, failing } from './mockFlags'
+import { mockReport, mockScore, SCORE_WINDOW } from './analysisReports'
 import { DEMO_ACCOUNT } from './demoAccount'
-import { fail, ok, unauthorized } from './responses'
+import { ledgerDetail } from './ledgerMock'
+import { fail, json, ok, unauthorized, unavailable } from './responses'
 
 /**
- * Backend giả cho trang Tổng quan. Chạy trong `pnpm dev:mock`.
+ * Backend giả cho trang Tổng quan và trang đọc bản phân tích. Chạy trong `pnpm dev:mock`.
  *
  * - Tài khoản demo có sẵn dữ liệu đủ mọi trạng thái. Tài khoản đăng ký mới không có
  *   phân tích nào, dùng để xem trạng thái "người dùng mới".
  * - Phân tích mới ở trạng thái PROCESSING trong MOCK_PROCESSING_MS rồi chuyển COMPLETED.
- *   Link hoặc văn bản có chữ "fail" thì chuyển FAILED.
- * - Thử lỗi từng khối: đặt localStorage `bfn.mock.fail` = danh sách cách nhau bởi dấu phẩy,
- *   gồm quota, analyses, submit, news, articles, ledger, milestones. Endpoint tương ứng trả 503.
+ *   Trong lúc đó GET /api/analyses/{id} đi qua lần lượt 5 bước xử lý.
+ *   Link hoặc văn bản có chữ "fail" thì chuyển FAILED; "fail-internal" thì ra lỗi INTERNAL.
+ * - Thử lỗi từng khối (kể cả admin): đặt localStorage `bfn.mock.fail` = danh sách cách nhau bởi dấu phẩy,
+ *   gồm quota, analyses, submit, news, articles, summary, ledger, milestones, report,
+ *   billing, billing-settings, usage. Endpoint tương ứng trả 503.
+ * - Lượt tính theo sổ ở mocks/billing. Tình huống gói: localStorage `bfn.mock.billing` =
+ *   paid (mặc định của demo), free, out, late, ending, pending, fresh (mặc định của tài khoản mới).
  *   Ví dụ trong console: localStorage.setItem('bfn.mock.fail', 'news,ledger')
+ * - Đổi gói và trả tiền: cờ lỗi billing-pay; trang cổng giả lập gọi /api/mock-gateway/:id.
+ * - Ngân sách quản trị: chạm trần ngày thì không ai gửi được, chạm "Ngừng nhận bài mới" thì chặn
+ *   người đang dùng hạn mức Miễn phí (503 SERVICE_PAUSED).
  */
 
-const STORE_KEY = 'bfn.mock.workspace'
-const FAIL_KEY = 'bfn.mock.fail'
-export const MOCK_DAILY_LIMIT = 5
+// Đổi hậu tố khi dữ liệu mẫu đổi, để trình duyệt không dùng lại bản cũ đã lưu.
+const STORE_KEY = 'bfn.mock.workspace.2'
 export const MOCK_PROCESSING_MS = 8000
 export const MIN_TEXT_LENGTH = 200
 export const MAX_TEXT_LENGTH = 20_000
@@ -33,7 +58,9 @@ type StoredAnalysis = AnalysisSummary & {
   /** Thời điểm (ms) phân tích giả chạy xong. Chỉ có ở phân tích tạo trong mock. */
   readyAt?: number
 }
-type UserData = { analyses: StoredAnalysis[]; milestones: Milestone[] }
+type UserData = { analyses: StoredAnalysis[]; milestones: Milestone[]; billing?: BillingRecord }
+/** Dữ liệu đã qua `userData`: sổ lượt luôn có. */
+type OpenData = UserData & { billing: BillingRecord }
 type Store = Record<string, UserData>
 type MockUser = { userId: string; email: string }
 
@@ -59,20 +86,6 @@ function saveStore(store: Store) {
   }
 }
 
-function failing(block: string): boolean {
-  try {
-    const raw = localStorage.getItem(FAIL_KEY) ?? ''
-    return raw
-      .split(',')
-      .map((s) => s.trim())
-      .includes(block)
-  } catch {
-    return false
-  }
-}
-
-const unavailable = () => fail(503, 'SERVICE_UNAVAILABLE', 'Mock: service unavailable')
-
 const iso = (ms: number) => new Date(ms).toISOString()
 const isoDate = (ms: number) => iso(ms).slice(0, 10)
 const startOfUtcDay = (ms: number) => Math.floor(ms / DAY) * DAY
@@ -95,7 +108,7 @@ function demoData(now: number): UserData {
       createdAt: iso(now - 2 * HOUR),
       completedAt: iso(now - 2 * HOUR + 50_000),
       failure: null,
-      scoring: { state: 'PENDING' },
+      scoring: { state: 'PENDING', expectedAt: null },
     },
     {
       id: 'a-demo-2',
@@ -125,7 +138,7 @@ function demoData(now: number): UserData {
       createdAt: iso(now - 3 * DAY),
       completedAt: iso(now - 3 * DAY + 41_000),
       failure: null,
-      scoring: { state: 'PENDING' },
+      scoring: { state: 'PENDING', expectedAt: null },
     },
     {
       id: 'a-demo-4',
@@ -187,7 +200,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[4].title,
       kind: 'EFFECTIVE',
       date: isoDate(now - 2 * DAY),
-      description: 'Past milestone: must not appear on the overview page.',
+      description: 'Mức thuế mới bắt đầu có hiệu lực.',
     },
     {
       id: 'm-demo-1',
@@ -195,7 +208,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[0].title,
       kind: 'EFFECTIVE',
       date: isoDate(now + 3 * DAY),
-      description: 'New tariff rates apply to goods entering port from this date.',
+      description: 'Mức thuế áp dụng cho hàng tới cảng từ ngày này.',
     },
     {
       id: 'm-demo-2',
@@ -203,7 +216,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[4].title,
       kind: 'DEADLINE',
       date: isoDate(now + 10 * DAY),
-      description: 'Deadline for public comments on the exclusion list.',
+      description: 'Hạn góp ý về danh mục miễn trừ.',
     },
     {
       id: 'm-demo-3',
@@ -211,7 +224,7 @@ function demoData(now: number): UserData {
       analysisTitle: analyses[3].title,
       kind: 'EFFECTIVE',
       date: isoDate(now + 24 * DAY),
-      description: 'Export control rule applies to orders signed after this date.',
+      description: 'Quy định áp dụng cho đơn hàng ký sau ngày này.',
     },
   ]
   return { analyses, milestones }
@@ -372,14 +385,113 @@ export function mockClusterArticles(clusterId: string, now: number): ClusterArti
 /* ── Đọc dữ liệu của một người dùng ── */
 
 /** Lấy dữ liệu người dùng, tạo dữ liệu demo lần đầu, chốt các phân tích giả đã chạy xong. */
-function userData(store: Store, user: MockUser, now: number): UserData {
+function userData(store: Store, user: MockUser, now: number): OpenData {
+  const demo = user.email === DEMO_ACCOUNT.email
   let data = store[user.email]
   if (!data) {
-    data = user.email === DEMO_ACCOUNT.email ? demoData(now) : { analyses: [], milestones: [] }
+    data = demo ? demoData(now) : { analyses: [], milestones: [] }
     store[user.email] = data
   }
-  data.analyses = data.analyses.map((a) => (a.readyAt && a.readyAt <= now ? finish(a) : a))
-  return data
+  if (data.analyses.some((a) => a.readyAt)) {
+    const history = providers().gemini.history.toReversed()
+    data.analyses = data.analyses.map((a) => settle(a, now, history))
+  }
+  data.billing = openRecord(data.billing, billingScene(), demo, data.analyses, now, user.email)
+  return data as OpenData
+}
+
+/** Đánh dấu bài bị quản trị viên dừng để hoàn lượt, cả ngày lẫn kỳ. Phiên 12 gọi khi dừng bài. */
+export function refundStoppedAnalysis(email: string, analysisId: string, now = Date.now()) {
+  const store = loadStore()
+  const billing = store[email]?.billing
+  if (!billing) return
+  billing.stopped[analysisId] ??= iso(now)
+  saveStore(store)
+}
+
+/** Tiến độ của một bài lúc `now`: tính lại giờ xong, chốt kết quả nếu đã tới. */
+function settle(a: StoredAnalysis, now: number, history: ConfigChange[]): StoredAnalysis {
+  if (!a.readyAt) return a
+  const start = heldStart(Date.parse(a.createdAt), QUEUED_MS, now)
+  const readyAt = completionTime(start, now, history)
+  return readyAt <= now ? finish({ ...a, readyAt }) : { ...a, readyAt }
+}
+
+/* ── Bài của tài khoản demo ở trang Theo dõi trực tiếp (spec 017) ── */
+
+export type DemoRun = Pick<AnalysisSummary, 'id' | 'family' | 'status' | 'failure'> & {
+  /** Bước đang chạy; null khi còn chờ hoặc đã kết thúc. */
+  step: AnalysisStep | null
+  /** Lúc xếp hàng, lúc bắt đầu chạy và lúc kết thúc (ms). */
+  queuedAt: number
+  startedAt: number
+  endedAt: number | null
+}
+
+/** Chỉ đọc, không ghi kho. Chỉ bài gửi trong mock, không lấy bài mẫu có sẵn. */
+export function demoRuns(now: number): DemoRun[] {
+  const data = loadStore()[DEMO_ACCOUNT.email]
+  if (!data) return []
+  const history = providers().gemini.history.toReversed()
+  return data.analyses
+    .filter((a) => !a.id.startsWith('a-demo-'))
+    .map((stored) => {
+      const { id, family, status, failure, createdAt, completedAt, readyAt } = settle(
+        stored,
+        now,
+        history,
+      )
+      const queuedAt = Date.parse(createdAt)
+      return {
+        id,
+        family,
+        status,
+        failure,
+        step: status === 'PROCESSING' ? stepAt(readyAt ?? now, now) : null,
+        queuedAt,
+        startedAt: heldStart(queuedAt, QUEUED_MS, now) + QUEUED_MS,
+        endedAt: completedAt ? Date.parse(completedAt) : null,
+      }
+    })
+}
+
+/** Quản trị dừng bài đang chạy hoặc bỏ bài đang chờ: ghi lỗi STOPPED rồi hoàn lượt. */
+export function stopDemoAnalysis(id: string, now: number): 'STOPPED' | 'FINISHED' | 'MISSING' {
+  const store = loadStore()
+  const data = store[DEMO_ACCOUNT.email]
+  const index = data?.analyses.findIndex((a) => a.id === id) ?? -1
+  if (!data || index < 0) return 'MISSING'
+  const item = settle(data.analyses[index], now, providers().gemini.history.toReversed())
+  const running = item.status === 'PROCESSING'
+  data.analyses[index] = running
+    ? { ...item, status: 'FAILED', completedAt: iso(now), failure: 'STOPPED', scoring: null }
+    : item
+  delete data.analyses[index].readyAt
+  // Ghi trước rồi mới hoàn lượt: hàm hoàn lượt tự đọc và ghi kho.
+  saveStore(store)
+  if (!running) return 'FINISHED'
+  refundStoppedAnalysis(DEMO_ACCOUNT.email, id, now)
+  return 'STOPPED'
+}
+
+const hotUrls = (now: number) => new Set(mockHotNews(now).items.map((c) => c.representativeUrl))
+
+const rowsOf = (data: OpenData, now: number) =>
+  ledgerRows(data.billing, data.analyses, hotUrls(now))
+
+const quotaOf = (data: OpenData, now: number) => quotaOfRecord(data.billing, rowsOf(data, now), now)
+
+/** Phân tích và gói của một tài khoản, để mocks/notifications.ts suy ra thông báo. */
+export function readAccount(user: MockUser, now: number) {
+  const store = loadStore()
+  const data = userData(store, user, now)
+  saveStore(store)
+  return {
+    analyses: data.analyses.map(publicView),
+    billing: data.billing,
+    rows: rowsOf(data, now),
+    quota: quotaOf(data, now),
+  }
 }
 
 function guessFamily(content: string): EventFamily {
@@ -406,7 +518,11 @@ function finish(a: StoredAnalysis): StoredAnalysis {
       ...rest,
       status: 'FAILED',
       completedAt: doneAt,
-      failure: a.source.type === 'URL' ? 'FETCH_FAILED' : 'NOT_POLICY_NEWS',
+      failure: /fail-internal/i.test(raw)
+        ? 'INTERNAL'
+        : a.source.type === 'URL'
+          ? 'FETCH_FAILED'
+          : 'NOT_POLICY_NEWS',
       scoring: null,
     }
   }
@@ -417,14 +533,8 @@ function finish(a: StoredAnalysis): StoredAnalysis {
     family,
     status: 'COMPLETED',
     completedAt: doneAt,
-    scoring: family === 'OTHER' ? null : { state: 'PENDING' },
+    scoring: family === 'OTHER' ? null : { state: 'PENDING', expectedAt: null },
   }
-}
-
-function quotaOf(data: UserData, now: number): AnalysisQuota {
-  const dayStart = startOfUtcDay(now)
-  const used = data.analyses.filter((a) => Date.parse(a.createdAt) >= dayStart).length
-  return { limit: MOCK_DAILY_LIMIT, used, resetsAt: iso(dayStart + DAY) }
 }
 
 const publicView = (a: StoredAnalysis): AnalysisSummary => {
@@ -438,6 +548,91 @@ function limitParam(params: URLSearchParams, fallback: number): number {
   return Number.isInteger(n) && n > 0 ? Math.min(n, 50) : fallback
 }
 
+/* ── Chi tiết một phân tích ── */
+
+const STEPS: AnalysisStep[] = ['READ', 'EXTRACT', 'PROPAGATE', 'WRITE', 'VERIFY']
+/** Phần đầu của thời gian xử lý giả là lúc chờ tới lượt (step = null). */
+const QUEUED_MS = 800
+/** Thời gian chạy thật của một bài, không tính lúc chờ. */
+export const DEMO_RUN_MS = MOCK_PROCESSING_MS - QUEUED_MS
+
+// Tính lại từ lúc nhận bài để cả tab đóng trong lúc dừng cũng có cùng tiến độ.
+function completionTime(start: number, now: number, history: ConfigChange[]) {
+  const stepMs = (MOCK_PROCESSING_MS - QUEUED_MS) / STEPS.length
+  let ready = start + MOCK_PROCESSING_MS
+  let hold: number | undefined
+  for (const h of history) {
+    const at = Date.parse(h.at)
+    if (at < start || at > now) continue
+    if (h.kind === 'PAUSE' && at < ready) {
+      const first = ready - MOCK_PROCESSING_MS + QUEUED_MS
+      const boundary = first + Math.max(0, Math.ceil((at - first) / stepMs)) * stepMs
+      if (boundary < ready) hold = boundary
+    } else if (hold !== undefined && (h.kind === 'RESUME' || h.kind === 'AUTO_RESUME')) {
+      ready += Math.max(0, at - hold)
+      hold = undefined
+    }
+  }
+  return ready + (hold === undefined ? 0 : Math.max(0, now - hold))
+}
+
+function stepAt(readyAt: number, now: number): AnalysisStep | null {
+  const elapsed = now - (readyAt - MOCK_PROCESSING_MS) - QUEUED_MS
+  if (elapsed < 0) return null
+  const index = Math.floor((elapsed / (MOCK_PROCESSING_MS - QUEUED_MS)) * STEPS.length)
+  return STEPS[Math.min(index, STEPS.length - 1)]
+}
+
+/** Phân tích hệ thống tự tạo từ tin nóng. Giờ khóa tính theo ngày UTC để không đổi giữa các lần tải. */
+function systemAnalysis(id: string, now: number): StoredAnalysis | null {
+  const cluster = mockHotNews(now).items.find((c) => c.analysisId === id)
+  if (!cluster) return null
+  const createdAt = startOfUtcDay(now) - 2 * HOUR
+  return {
+    id,
+    title: cluster.title,
+    source: { type: 'URL', url: cluster.representativeUrl, publisher: null },
+    family: cluster.family,
+    status: 'COMPLETED',
+    createdAt: iso(createdAt),
+    completedAt: iso(createdAt + 45_000),
+    failure: null,
+    scoring: cluster.family === 'OTHER' ? null : { state: 'PENDING', expectedAt: null },
+  }
+}
+
+function detailOf(
+  stored: StoredAnalysis,
+  origin: AnalysisDetail['origin'],
+  milestones: Milestone[],
+  now: number,
+): AnalysisDetail {
+  const { status, failure, completedAt, ...rest } = publicView(stored)
+  const base = { ...rest, origin }
+  if (status === 'PROCESSING') {
+    return { ...base, status, step: stepAt(stored.readyAt ?? now, now) }
+  }
+  const doneAt = completedAt ?? stored.createdAt
+  if (status === 'FAILED') {
+    return { ...base, status, completedAt: doneAt, failure: failure ?? 'INTERNAL' }
+  }
+  const report = mockReport(stored, milestones)
+  const { scoring } = stored
+  const baseline = DEMO_BASELINE_HITS[stored.id]
+  const score =
+    scoring?.state === 'SCORED'
+      ? mockScore(
+          report,
+          scoring,
+          baseline === undefined ? null : { hits: baseline, evaluated: scoring.evaluatedCount },
+        )
+      : null
+  return { ...base, status, completedAt: doneAt, report, score }
+}
+
+/** Số công ty "cách đơn giản" đoán đúng ở hai bài demo đã chấm; a-demo-5 hơn hệ thống. */
+const DEMO_BASELINE_HITS: Record<string, number> = { 'a-demo-4': 5, 'a-demo-5': 8 }
+
 /* ── Tạo phân tích mới ── */
 
 function parseHttpUrl(value: string | undefined): URL | null {
@@ -449,16 +644,13 @@ function parseHttpUrl(value: string | undefined): URL | null {
   }
 }
 
-function createAnalysis(data: UserData, body: Record<string, string>, now: number): Response {
-  const quota = quotaOf(data, now)
-  if (quota.used >= quota.limit) {
-    // Retry-After: số giây tới lúc có lượt mới (chuẩn HTTP cho 429).
-    const retryAfter = Math.max(1, Math.ceil((Date.parse(quota.resetsAt) - now) / 1000))
-    return fail(429, 'QUOTA_EXCEEDED', 'Daily analysis quota exceeded', [], {
-      'Retry-After': String(retryAfter),
-    })
-  }
-  let analysis: StoredAnalysis
+const providers = () => loadProviders(adminScenario() === 'empty')
+
+function createAnalysis(data: OpenData, body: Record<string, string>, now: number): Response {
+  const { gemini, tinyfish } = providers()
+  if (gemini.paused) return fail(503, 'SERVICE_PAUSED', 'Submissions paused')
+  if (tinyfish.paused && body.type === 'URL')
+    return fail(503, 'SERVICE_PAUSED', 'Links paused', [{ field: 'url', message: 'Links paused' }])
   const base = {
     id: `a-${crypto.randomUUID()}`,
     family: null,
@@ -469,12 +661,21 @@ function createAnalysis(data: UserData, body: Record<string, string>, now: numbe
     scoring: null,
     readyAt: now + MOCK_PROCESSING_MS,
   }
+  let analysis: StoredAnalysis
   if (body.type === 'URL') {
     const url = parseHttpUrl(body.url)
     if (!url) {
       return fail(400, 'VALIDATION_FAILED', 'Invalid data', [
         { field: 'url', message: 'must be a valid http(s) URL' },
       ])
+    }
+    // Link đã có báo cáo của chính người dùng: trả bài cũ, không trừ, kể cả khi đã hết lượt.
+    const done = data.analyses.find(
+      (a) => a.status === 'COMPLETED' && a.source.type === 'URL' && a.source.url === url.href,
+    )
+    if (done) {
+      data.billing.reused.push(reusedRow(done, now))
+      return ok(publicView(done))
     }
     analysis = { ...base, title: url.href, source: { type: 'URL', url: url.href, publisher: null } }
   } else if (body.type === 'TEXT') {
@@ -495,6 +696,24 @@ function createAnalysis(data: UserData, body: Record<string, string>, now: numbe
       { field: 'type', message: 'must be URL or TEXT' },
     ])
   }
+  // Ngân sách hệ thống: trần ngày chặn mọi người; mức ngừng của tháng không chặn người trả tiền.
+  const stop = budgetStop(now)
+  if (stop === 'DAILY_CAP' || (stop && limitPlanId(data.billing.sub) === 'FREE'))
+    return json(503, {
+      success: false,
+      statusCode: 503,
+      data: null,
+      error: { code: 'SERVICE_PAUSED', message: 'Submissions paused' },
+    })
+  // Đọc và ghi sổ trong cùng một lượt chạy, nên hai bài gửi sát nhau không cùng lọt.
+  const quota = quotaState(quotaOf(data, now))
+  if (quota.left <= 0) {
+    // Retry-After: số giây tới lúc dùng lại được (chuẩn HTTP cho 429).
+    const retryAfter = Math.max(1, Math.ceil((Date.parse(quota.availableAt) - now) / 1000))
+    return fail(429, 'QUOTA_EXCEEDED', 'Analysis quota exceeded', [], {
+      'Retry-After': String(retryAfter),
+    })
+  }
   data.analyses.unshift(analysis)
   return ok(publicView(analysis), 202)
 }
@@ -502,7 +721,7 @@ function createAnalysis(data: UserData, body: Record<string, string>, now: numbe
 /* ── Định tuyến ── */
 
 /**
- * Trả Response nếu request thuộc trang Tổng quan, null nếu không (để mockApi xử lý tiếp).
+ * Trả Response nếu request thuộc trang Tổng quan hoặc trang bản phân tích, null nếu không (để mockApi xử lý tiếp).
  * `user` là người dùng đã xác thực từ Bearer token, null nếu không có hoặc sai token.
  */
 export function handleWorkspaceRequest(
@@ -516,7 +735,9 @@ export function handleWorkspaceRequest(
   if (method === 'GET' && path === '/api/news/hot') {
     if (!user) return unauthorized()
     if (failing('news')) return unavailable()
-    const news = mockHotNews(now)
+    const { tinyfish } = providers()
+    const pausedAt = tinyfish.paused && tinyfish.history.find((h) => h.kind === 'PAUSE')?.at
+    const news = mockHotNews(pausedAt ? Date.parse(pausedAt) : now)
     return ok({ ...news, items: news.items.slice(0, limitParam(params, 3)) })
   }
 
@@ -529,14 +750,62 @@ export function handleWorkspaceRequest(
     return ok({ items: items.slice(0, limitParam(params, 50)) })
   }
 
+  const summary = /^\/api\/news\/hot\/([^/]+)\/summary$/.exec(path)
+  if (method === 'GET' && summary) {
+    if (!user) return unauthorized()
+    if (providers().gemini.paused) return fail(404, 'NOT_FOUND', 'No summary')
+    if (failing('summary')) return unavailable()
+    const items = mockClusterArticles(decodeURIComponent(summary[1]), now)
+    if (!items) return fail(404, 'NOT_FOUND', 'Cluster not found')
+    return ok({
+      text: 'Đây là đoạn tóm tắt minh họa của backend giả, không phải do AI viết. Bản thật dài tối đa 3 câu và chỉ dựa vào tiêu đề cùng đoạn mô tả của các bài báo bên dưới.',
+      articles: items.slice(0, 3).map(({ title, publisher, url }) => ({ title, publisher, url })),
+      createdAt: new Date(now).toISOString(),
+    })
+  }
+
+  const detail = /^\/api\/analyses\/([^/]+)$/.exec(path)
+  if (method === 'GET' && detail) {
+    if (!user) return unauthorized()
+    if (failing('report')) return unavailable()
+    const id = decodeURIComponent(detail[1])
+    const system = systemAnalysis(id, now)
+    if (system) return ok(detailOf(system, 'SYSTEM', [], now))
+    // Bài trong Sổ dự đoán là phân tích của hệ thống: "Mở trong workspace" dùng mã này.
+    const locked = ledgerDetail(id)
+    if (locked) return ok(locked)
+    const store = loadStore()
+    const { analyses, milestones } = userData(store, user, now)
+    saveStore(store)
+    const own = analyses.find((a) => a.id === id)
+    // Phân tích của người khác cũng trả 404, giống hệt mã không tồn tại.
+    return own
+      ? ok(detailOf(own, 'USER', milestones, now))
+      : fail(404, 'NOT_FOUND', 'Analysis not found')
+  }
+
+  if (method === 'GET' && path === '/api/plans') return plansResponse()
+
+  // Cổng thanh toán giả lập: không đăng nhập, tìm người dùng theo mã phiên trả tiền.
+  const gateway = /^\/api\/mock-gateway\/([^/]+)$/.exec(path)
+  if (gateway) {
+    const store = loadStore()
+    const records = Object.values(store).flatMap((item) => (item.billing ? [item.billing] : []))
+    const response = gatewayResponse(method, gateway[1], body, records, now)
+    saveStore(store)
+    return response
+  }
+
   if (!path.startsWith('/api/me/')) return null
   const known = [
     '/api/me/quota',
     '/api/me/analyses',
     '/api/me/ledger-results',
     '/api/me/milestones',
+    ...BILLING_PATHS,
   ]
-  if (!known.includes(path)) return null
+  const invoiceDetail = /^\/api\/me\/invoices\/[^/]+$/.test(path)
+  if (!known.includes(path) && !invoiceDetail) return null
   if (!user) return unauthorized()
 
   const store = loadStore()
@@ -561,7 +830,7 @@ export function handleWorkspaceRequest(
                 title: a.title,
                 family: a.family,
                 scoredAt: a.scoring.scoredAt,
-                windowTradingDays: 5,
+                window: SCORE_WINDOW,
                 evaluatedCount: a.scoring.evaluatedCount,
                 directionalHits: a.scoring.directionalHits,
               },
@@ -571,6 +840,9 @@ export function handleWorkspaceRequest(
       .sort((x, y) => y.scoredAt.localeCompare(x.scoredAt))
       .slice(0, limitParam(params, 3))
     response = failing('ledger') ? unavailable() : ok({ items })
+  } else if (BILLING_PATHS.includes(path) || invoiceDetail) {
+    const rows = rowsOf(data, now)
+    response = billingResponse(method, path, params, body, data.billing, rows, now)
   } else if (method === 'GET' && path === '/api/me/milestones') {
     const today = isoDate(now)
     const items = data.milestones

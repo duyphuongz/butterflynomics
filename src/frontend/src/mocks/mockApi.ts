@@ -1,6 +1,11 @@
-import type { TokenResponse } from '@/types/auth.types'
-import { DEMO_ACCOUNT } from './demoAccount'
+import { handleAdminRequest } from './adminMock'
+import { handleLedgerRequest } from './ledgerMock'
+import { handleValidationRequest } from './validationMock'
+import type { Me, TokenResponse } from '@/types/auth.types'
+import { ADMIN_ACCOUNT, DEMO_ACCOUNT } from './demoAccount'
 import { fail, json, ok, unauthorized, type MockFieldIssue } from './responses'
+import { handleNotificationRequest } from './notifications'
+import { handleScenarioRequest } from './scenarioMock'
 import { handleWorkspaceRequest } from './workspaceMock'
 
 /**
@@ -19,7 +24,7 @@ const REFRESH_TTL_SECONDS = 1_209_600
 /** Trễ giả lập để thấy trạng thái "đang xử lý" của nút. */
 const DELAY_MS = 400
 
-type MockUser = { userId: string; email: string; password: string }
+type MockUser = Me & { password: string }
 type StoredRefresh = Record<string, { email: string; expiresAt: number }>
 type FieldIssue = MockFieldIssue
 
@@ -46,9 +51,17 @@ function save(key: string, value: unknown) {
 }
 
 function readUsers(): MockUser[] {
-  const users = load<MockUser[]>(USERS_KEY, [])
-  if (!users.some((u) => u.email === DEMO_ACCOUNT.email)) {
-    users.unshift({ userId: 'demo-user', ...DEMO_ACCOUNT })
+  // Tài khoản cũ không có role, kể cả khi trùng email mẫu.
+  const users = load<MockUser[]>(USERS_KEY, []).map((user): MockUser => ({
+    ...user,
+    role: user.userId === 'admin-user' && user.role === 'ADMIN' ? 'ADMIN' : 'USER',
+  }))
+  const samples: MockUser[] = [
+    { userId: 'demo-user', ...DEMO_ACCOUNT, role: 'USER' },
+    { userId: 'admin-user', ...ADMIN_ACCOUNT, role: 'ADMIN' },
+  ]
+  for (const sample of samples) {
+    if (!users.some((user) => user.email.toLowerCase() === sample.email)) users.push(sample)
   }
   return users
 }
@@ -105,7 +118,16 @@ export function handleMockRequest(target: string, init: RequestInit = {}): Respo
   const url = new URL(target, 'http://mock.local')
   const path = url.pathname
   const method = (init.method ?? 'GET').toUpperCase()
+  if (path === '/api/admin' || path.startsWith('/api/admin/')) {
+    return handleAdminRequest(method, url, authenticatedUser(init), readBody(init))
+  }
+  const ledger = handleLedgerRequest(method, url)
+  if (ledger) return ledger
+  const validation = handleValidationRequest(method, url)
+  if (validation) return validation
   const body = readBody(init)
+  const notifications = handleNotificationRequest(method, url, body, authenticatedUser(init))
+  if (notifications) return notifications
 
   if (method === 'POST' && path === '/api/auth/login') {
     const missing = missingFields(body, ['email', 'password'])
@@ -126,6 +148,7 @@ export function handleMockRequest(target: string, init: RequestInit = {}): Respo
     }
     const user: MockUser = {
       userId: crypto.randomUUID(),
+      role: 'USER',
       email: body.email.trim(),
       password: body.password,
     }
@@ -151,7 +174,9 @@ export function handleMockRequest(target: string, init: RequestInit = {}): Respo
   if (method === 'GET' && path === '/api/me') {
     const user = authenticatedUser(init)
     // /api/me trả object trần, không bọc ApiResponse (giống backend thật).
-    return user ? json(200, { userId: user.userId, email: user.email }) : unauthorized()
+    return user
+      ? json(200, { userId: user.userId, email: user.email, role: user.role })
+      : unauthorized()
   }
 
   if (method === 'POST' && path === '/api/auth/change-password') {
@@ -185,6 +210,12 @@ export function handleMockRequest(target: string, init: RequestInit = {}): Respo
   return fail(404, 'NOT_FOUND', `No mock handler for ${method} ${path}`)
 }
 
+/** Như handleMockRequest, thêm endpoint phải đọc lại phản hồi khác nên trả bất đồng bộ. */
+export async function handleMockFetch(target: string, init: RequestInit = {}): Promise<Response> {
+  const scenario = await handleScenarioRequest(target, init, handleMockRequest)
+  return scenario ?? handleMockRequest(target, init)
+}
+
 /** Thay window.fetch: request tới /api/* đi vào backend giả, còn lại đi mạng như thường. */
 export function installMockApi() {
   const realFetch = window.fetch.bind(window)
@@ -193,9 +224,7 @@ export function installMockApi() {
     const target = new URL(url, window.location.origin)
     if (!target.pathname.startsWith('/api/')) return realFetch(input, init)
     await new Promise((resolve) => setTimeout(resolve, DELAY_MS))
-    return handleMockRequest(target.pathname + target.search, init)
+    return handleMockFetch(target.pathname + target.search, init)
   }
-  console.info(
-    `[mock] Backend giả đang bật. Tài khoản thử: ${DEMO_ACCOUNT.email} / ${DEMO_ACCOUNT.password}`,
-  )
+  console.info('[mock] Backend giả đang bật.')
 }

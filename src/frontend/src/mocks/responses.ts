@@ -27,5 +27,7 @@ export const fail = (
     headers,
   )
 
+export const unavailable = () => fail(503, 'SERVICE_UNAVAILABLE', 'Mock: service unavailable')
+
 /** 401 của Spring Security khi Bearer token sai/hết hạn: body rỗng. */
 export const unauthorized = () => new Response(null, { status: 401 })

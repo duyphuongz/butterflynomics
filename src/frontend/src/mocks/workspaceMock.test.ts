@@ -1,13 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { adminData } from '@/mocks/admin/data'
+import { providerRequest } from '@/mocks/admin/providers'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnalysisSummary } from '@/types/workspace.types'
+import { PLANS } from './billing/plans'
 import { DEMO_ACCOUNT } from './demoAccount'
 import { handleMockRequest } from './mockApi'
-import {
-  MIN_TEXT_LENGTH,
-  MOCK_DAILY_LIMIT,
-  MOCK_PROCESSING_MS,
-  handleWorkspaceRequest,
-} from './workspaceMock'
+import { MIN_TEXT_LENGTH, MOCK_PROCESSING_MS, handleWorkspaceRequest } from './workspaceMock'
 
 const demo = { userId: 'demo-user', email: DEMO_ACCOUNT.email }
 const fresh = { userId: 'u-new', email: 'moi@example.com' }
@@ -43,7 +41,7 @@ describe('workspaceMock', () => {
     expect((await data(call('GET', '/api/me/ledger-results', fresh))).items).toEqual([])
     expect((await data(call('GET', '/api/me/milestones', fresh))).items).toEqual([])
     expect(await data(call('GET', '/api/me/quota', fresh))).toMatchObject({
-      limit: MOCK_DAILY_LIMIT,
+      limit: PLANS.FREE.perDay,
       used: 0,
     })
   })
@@ -61,7 +59,7 @@ describe('workspaceMock', () => {
     const { items } = await data(call('GET', '/api/me/ledger-results', demo))
     expect(items.length).toBeGreaterThan(0)
     expect(items[0].scoredAt >= items[items.length - 1].scoredAt).toBe(true)
-    expect(items[0]).toMatchObject({ windowTradingDays: 5, evaluatedCount: 10 })
+    expect(items[0]).toMatchObject({ window: { from: -1, to: 3 }, evaluatedCount: 10 })
   })
 
   it('gửi link: 202 PROCESSING, trừ hạn mức, sau thời gian xử lý thì COMPLETED', async () => {
@@ -101,7 +99,7 @@ describe('workspaceMock', () => {
   })
 
   it('hết hạn mức: 429 QUOTA_EXCEEDED', async () => {
-    for (let i = 0; i < MOCK_DAILY_LIMIT; i++) {
+    for (let i = 0; i < PLANS.FREE.perDay; i++) {
       call('POST', '/api/me/analyses', fresh, { type: 'URL', url: `https://example.com/n${i}` })
     }
     const res = call('POST', '/api/me/analyses', fresh, {
@@ -166,4 +164,31 @@ describe('workspaceMock', () => {
     expect(res.status).toBe(200)
     expect((await res.json()).data.items).toHaveLength(2)
   })
+})
+
+it('Gemini dừng sau bước đang chạy, bật lại tiếp tục dù người dùng đóng tab', async () => {
+  vi.useFakeTimers()
+  try {
+    vi.setSystemTime(NOW)
+    const submitted = await data(
+      call('POST', '/api/me/analyses', fresh, { type: 'URL', url: 'https://example.com/a' }),
+    )
+    const read = () => data(call('GET', '/api/analyses/' + submitted.id, fresh, {}, Date.now()))
+    const toggle = (action: string) =>
+      providerRequest('POST', '/api/admin/providers/gemini/' + action, adminData('alerts'), false, {
+        until: null,
+      })
+    vi.advanceTimersByTime(1300)
+    expect((await read()).step).toBe('READ')
+    toggle('pause')
+    vi.advanceTimersByTime(9000)
+    expect(await read()).toMatchObject({ step: 'EXTRACT', status: 'PROCESSING' })
+    vi.advanceTimersByTime(30000)
+    expect((await read()).step).toBe('EXTRACT')
+    toggle('resume')
+    vi.advanceTimersByTime(6000)
+    expect((await read()).status).toBe('COMPLETED')
+  } finally {
+    vi.useRealTimers()
+  }
 })
