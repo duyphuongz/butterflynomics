@@ -8,6 +8,7 @@ import type {
   LedgerResult,
   Milestone,
   NewAnalysisRequest,
+  StorySummary,
 } from '@/types/workspace.types'
 
 // Các hàm gọi API của trang Tổng quan.
@@ -48,6 +49,13 @@ export async function getClusterArticles(clusterId: string, limit = 100) {
     { auth: true },
   )
   return page.items
+}
+
+/** AI tóm tắt một cụm tin nóng. 404 khi không bài nào có mô tả, 503 khi AI lỗi. */
+export function getStorySummary(clusterId: string) {
+  return request<StorySummary>(`/news/hot/${encodeURIComponent(clusterId)}/summary`, {
+    auth: true,
+  })
 }
 
 /** Kết quả chấm điểm mới nhất của các phân tích thuộc người dùng. */

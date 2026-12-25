@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { analysisPath } from '@/config/appConfig'
 import { useSiteContent } from '@/config/siteContent'
 import { useOverviewContent } from '@/features/workspace/content'
 import { getQuota, getRecentAnalyses } from '@/features/workspace/services/overviewApi'
@@ -13,6 +15,7 @@ import { Welcome } from './overview/Welcome'
 
 export function OverviewPage() {
   const { SAMPLE_LABEL, LIMIT_STATEMENT } = useSiteContent()
+  const navigate = useNavigate()
   const copy = useOverviewContent()
   const quota = useResource(getQuota)
   const [previous, setPrevious] = useState<AnalysisSummary[]>()
@@ -33,9 +36,8 @@ export function OverviewPage() {
     }
   }
 
-  function onSubmitted() {
-    recent.reload()
-    quota.reload()
+  function onSubmitted(item: AnalysisSummary, reused: boolean) {
+    return navigate(analysisPath(item.id), { state: reused ? { reused } : null })
   }
   const welcome =
     recent.status === 'success' && recent.data?.length === 0 && recent.error === undefined

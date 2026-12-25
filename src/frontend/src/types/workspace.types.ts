@@ -11,14 +11,16 @@ export type EventFamily = 'TRADE' | 'EXPORT_CONTROL' | 'INTEREST_RATE' | 'OTHER'
 export type AnalysisStatus = 'PROCESSING' | 'COMPLETED' | 'FAILED'
 
 /** Lý do một phân tích thất bại. */
-export type AnalysisFailure = 'FETCH_FAILED' | 'NOT_POLICY_NEWS' | 'INTERNAL'
+/** STOPPED: quản trị viên dừng bài, lượt được hoàn (spec 017). */
+export type AnalysisFailure = 'FETCH_FAILED' | 'NOT_POLICY_NEWS' | 'INTERNAL' | 'STOPPED'
 
 export type AnalysisSource =
   { type: 'URL'; url: string; publisher: string | null } | { type: 'TEXT' }
 
 /** Kết quả chấm của sổ dự đoán (proposal mục 12.3). null khi phân tích chưa COMPLETED. */
 export type AnalysisScoring =
-  | { state: 'PENDING' }
+  | { state: 'PENDING'; expectedAt: string | null }
+  | { state: 'NOT_SCORED'; reason: import('@/types/ledger.types').NotScoredReason }
   | { state: 'SCORED'; scoredAt: string; directionalHits: number; evaluatedCount: number }
 
 /** Một dòng trong "Phân tích gần đây". */
@@ -38,9 +40,18 @@ export type AnalysisSummary = {
 
 /** Hạn mức dán bài trong ngày (reset lúc 00:00 UTC). */
 export type AnalysisQuota = {
+  /** Hạn mức mỗi ngày của gói, chưa trừ giới hạn tự đặt. */
   limit: number
   used: number
   resetsAt: string
+  /** Hạn mức của kỳ (spec 019). Backend thật chưa trả hai trường dưới đây. */
+  cycle?: {
+    limit: number
+    used: number
+    /** Lúc kỳ sau bắt đầu. */
+    endsAt: string
+  }
+  selfLimit?: number | null
 }
 
 /** Body của POST /api/me/analyses. */
@@ -80,6 +91,15 @@ export type ClusterArticle = {
   imageUrl: string | null
 }
 
+/** Đoạn AI tóm tắt một cụm tin nóng (GET /api/news/hot/{clusterId}/summary). */
+export type StorySummary = {
+  /** Luôn là tiếng Việt. */
+  text: string
+  /** Những bài mà AI đã đọc mô tả để viết đoạn này. */
+  articles: Pick<ClusterArticle, 'title' | 'publisher' | 'url'>[]
+  createdAt: string
+}
+
 export type HotNews = {
   items: HotCluster[]
   /** Lần cuối pipeline tin nóng chạy. */
@@ -92,8 +112,8 @@ export type LedgerResult = {
   title: string
   family: EventFamily
   scoredAt: string
-  /** Cửa sổ chấm, tính bằng ngày giao dịch (ngày sàn mở cửa). */
-  windowTradingDays: number
+  /** Khoảng đo, tính bằng phiên giao dịch quanh ngày công bố (spec 013). */
+  window: import('@/types/ledger.types').ScoreWindow
   /** Số công ty được chấm (thường là top 10 của bảng xếp hạng). */
   evaluatedCount: number
   /** Số công ty có lợi suất bất thường đúng chiều hệ thống dự kiến. */

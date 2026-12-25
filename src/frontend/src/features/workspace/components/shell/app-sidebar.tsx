@@ -1,86 +1,25 @@
-import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
-import { ROUTES } from '@/config/appConfig'
+import { Sidebar, SidebarContent, SidebarHeader } from '@/components/ui/sidebar'
 import { CustomSidebarTrigger } from '@/features/workspace/components/shell/custom-sidebar-trigger'
-import { LatestChange } from '@/features/workspace/components/shell/latest-change'
 import { NavGroup } from '@/features/workspace/components/shell/nav-group'
-import { useNavigation } from '@/features/workspace/components/shell/app-shared'
-import { useWorkspaceContent } from '@/features/workspace/content'
+import type { SidebarNavGroup } from './app-shared'
 
-// Nút "New Conversation", ô tìm kiếm và thẻ "Latest change" của template chưa có chức năng
-// thật phía sau: chỉ hiện ở chế độ mock (pnpm dev:mock) để xem giao diện đầy đủ.
-export function AppSidebar({ pathname }: { pathname?: string }) {
-  const { mock } = useWorkspaceContent()
-  const { footerNavLinks, navGroups } = useNavigation()
+export function AppSidebar({
+  pathname,
+  navGroups,
+}: {
+  pathname?: string
+  navGroups: SidebarNavGroup[]
+}) {
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader className="h-14 flex-row items-center justify-end">
         <CustomSidebarTrigger />
       </SidebarHeader>
       <SidebarContent className="workspace-scroll overscroll-contain">
-        {__MOCK_API__ && (
-          <SidebarGroup>
-            <SidebarMenuItem className="flex items-center gap-2">
-              <SidebarMenuButton
-                variant={pathname === ROUTES.workspace ? 'outline' : 'default'}
-                className={
-                  pathname === ROUTES.workspace
-                    ? 'min-w-8'
-                    : 'min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground'
-                }
-                tooltip={mock.quickCreate}
-              >
-                <PlusIcon />
-                <span>{mock.newConversation}</span>
-              </SidebarMenuButton>
-              <Button
-                aria-label={mock.search}
-                className="size-8 group-data-[collapsible=icon]:opacity-0"
-                size="icon"
-                variant="outline"
-              >
-                <SearchIcon />
-              </Button>
-            </SidebarMenuItem>
-          </SidebarGroup>
-        )}
         {navGroups.map((group, index) => (
           <NavGroup key={`sidebar-group-${index}`} {...group} pathname={pathname} />
         ))}
       </SidebarContent>
-      <SidebarFooter>
-        {__MOCK_API__ && <LatestChange />}
-        {footerNavLinks.length > 0 && (
-          <SidebarMenu className={__MOCK_API__ ? 'mt-2' : undefined}>
-            {footerNavLinks.map((item) => (
-              <SidebarMenuItem key={item.path}>
-                <SidebarMenuButton
-                  asChild
-                  className="text-muted-foreground"
-                  isActive={item.path === pathname}
-                  size="sm"
-                >
-                  <Link to={item.path ?? ROUTES.home}>
-                    {item.icon}
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        )}
-      </SidebarFooter>
     </Sidebar>
   )
 }

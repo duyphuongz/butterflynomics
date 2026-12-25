@@ -4,6 +4,7 @@ import { useOverviewContent } from '@/features/workspace/content'
 import { getUpcomingMilestones } from '@/features/workspace/services/overviewApi'
 import { useResource } from '@/hooks/useResource'
 import { calendarDaysUntil, shortDate } from '@/utils/workspaceTime'
+import { AnalysisLink } from './AnalysisLink'
 import { ListCard } from './OverviewCard'
 
 export function Milestones() {
@@ -32,7 +33,11 @@ export function Milestones() {
                     </Badge>
                   </div>
                   <p>{item.description}</p>
-                  <p className="text-xs leading-4 text-ink-muted">{item.analysisTitle}</p>
+                  <AnalysisLink
+                    id={item.analysisId}
+                    title={item.analysisTitle}
+                    className="text-xs leading-4 text-ink-muted"
+                  />
                 </li>
               )
             })}

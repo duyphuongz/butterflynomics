@@ -1,71 +1,42 @@
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
+  useSidebar,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar'
-import { Link } from 'react-router-dom'
+import { ROUTES } from '@/config/appConfig'
+import { adminRange } from '@/features/admin/format'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { SidebarNavGroup } from '@/features/workspace/components/shell/app-shared'
-import { ChevronRightIcon } from 'lucide-react'
 
 export function NavGroup({ label, items, pathname }: SidebarNavGroup & { pathname?: string }) {
+  const [params] = useSearchParams()
+  const periodLink = (path?: string) => path === ROUTES.admin || path === ROUTES.adminAi
+  const suffix = periodLink(pathname) && params.has('range') ? '?range=' + adminRange(params) : ''
+  const { setOpenMobile } = useSidebar()
   return (
     <SidebarGroup className="lg:py-1">
       {label && (
-        <SidebarGroupLabel className="lg:h-6 lg:group-data-[collapsible=icon]:-mt-6">
+        <SidebarGroupLabel className="lg:h-6 group-data-[collapsible=icon]:hidden">
           {label}
         </SidebarGroupLabel>
       )}
       <SidebarMenu>
         {items.map((item) => (
-          <Collapsible
-            asChild
-            className="group/collapsible"
-            defaultOpen={
-              item.path === pathname || item.subItems?.some((subItem) => subItem.path === pathname)
-            }
-            key={item.path ?? item.subItems?.[0]?.path}
-          >
-            <SidebarMenuItem>
-              {item.subItems?.length ? (
-                <>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton isActive={item.path === pathname}>
-                      {item.icon}
-                      <span>{item.title}</span>
-                      <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <SidebarMenuSub>
-                      {item.subItems?.map((subItem) => (
-                        <SidebarMenuSubItem key={subItem.path}>
-                          <SidebarMenuSubButton asChild isActive={subItem.path === pathname}>
-                            <Link to={subItem.path ?? '#'}>
-                              {subItem.icon}
-                              <span>{subItem.title}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      ))}
-                    </SidebarMenuSub>
-                  </CollapsibleContent>
-                </>
-              ) : (
-                <SidebarMenuButton asChild isActive={item.path === pathname}>
-                  <Link to={item.path ?? '#'}>
-                    {item.icon}
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              )}
-            </SidebarMenuItem>
-          </Collapsible>
+          <SidebarMenuItem key={item.path}>
+            <SidebarMenuButton asChild tooltip={item.title} isActive={item.path === pathname}>
+              <Link
+                to={periodLink(item.path) ? item.path + suffix : (item.path ?? '#')}
+                aria-current={item.path === pathname ? 'page' : undefined}
+                onClick={() => setOpenMobile(false)}
+              >
+                {item.icon}
+                <span>{item.title}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         ))}
       </SidebarMenu>
     </SidebarGroup>

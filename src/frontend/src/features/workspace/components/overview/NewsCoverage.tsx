@@ -17,8 +17,9 @@ import { useResource } from '@/hooks/useResource'
 import { errorCode } from '@/services/api/errors'
 import type { ClusterArticle, HotCluster } from '@/types/workspace.types'
 import { NewsPhoto } from './NewsPhoto'
-import { ReadError } from './OverviewCard'
-import { RelativeTime } from './RelativeTime'
+import { NewsSummary } from './NewsSummary'
+import { ReadError } from '@/components/common/ReadError'
+import { RelativeTime } from '@/components/common/RelativeTime'
 import { useLineClamp } from './useLineClamp'
 
 /** Tiêu đề dài tối đa 3 dòng, dài hơn thì có nút "Xem thêm". */
@@ -149,6 +150,7 @@ export function NewsCoverage({ story }: { story: HotCluster }) {
             <span className="text-xs leading-relaxed text-ink-muted">{copy.articleNote}</span>
           </DialogDescription>
         </DialogHeader>
+        <NewsSummary storyId={story.id} />
         <ArticleList story={story} label={label} />
       </DialogContent>
     </Dialog>

@@ -1,36 +1,11 @@
-import { useState } from 'react'
 import { ListChecks } from 'lucide-react'
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { Term } from '@/components/common/WorkspaceTerm'
 import { useOverviewContent } from '@/features/workspace/content'
 import { getLedgerResults } from '@/features/workspace/services/overviewApi'
 import { useResource } from '@/hooks/useResource'
+import { AnalysisLink } from './AnalysisLink'
 import { ListCard } from './OverviewCard'
-import { RelativeTime } from './RelativeTime'
-
-function Term({ label, hint }: { label: string; hint: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger
-        type="button"
-        onClick={(event) => {
-          event.preventDefault()
-          setOpen(true)
-        }}
-        className="cursor-help underline decoration-dotted underline-offset-4 focus-visible:outline-2"
-      >
-        {label}
-      </TooltipTrigger>
-      <TooltipContent
-        sideOffset={5}
-        collisionPadding={12}
-        className="max-w-[min(20rem,85vw)] leading-5"
-      >
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  )
-}
+import { RelativeTime } from '@/components/common/RelativeTime'
 
 export function LedgerResults() {
   const copy = useOverviewContent()
@@ -44,7 +19,7 @@ export function LedgerResults() {
           <ul className="divide-y">
             {items.map((item) => (
               <li key={item.analysisId} className="space-y-2 py-4 first:pt-0 last:pb-0">
-                <p className="font-medium">{item.title}</p>
+                <AnalysisLink id={item.analysisId} title={item.title} />
                 <div className="flex flex-wrap justify-between gap-1 text-xs text-ink-muted">
                   {copy.family[item.family]}
                   <RelativeTime iso={item.scoredAt} />
@@ -53,13 +28,16 @@ export function LedgerResults() {
                   <strong className="font-semibold tabular-nums text-(--link) dark:text-chart-3">
                     {item.directionalHits}/{item.evaluatedCount}
                   </strong>{' '}
-                  {copy.companies} <Term label={copy.direction} hint={copy.directionHint} />{' '}
-                  {copy.after} {item.windowTradingDays}{' '}
-                  <Term
-                    label={item.windowTradingDays === 1 ? copy.tradingDay : copy.tradingDays}
-                    hint={copy.tradingHint}
-                  />
+                  {copy.companies} <Term label={copy.direction} hint={copy.directionHint} />
                 </p>
+                {item.window && (
+                  <p className="text-xs leading-5 text-ink-muted">
+                    <Term
+                      label={copy.window(-item.window.from, item.window.to)}
+                      hint={copy.tradingHint}
+                    />
+                  </p>
+                )}
               </li>
             ))}
           </ul>

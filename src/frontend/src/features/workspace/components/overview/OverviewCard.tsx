@@ -1,11 +1,9 @@
 import { useId, type ReactNode } from 'react'
-import { AlertCircle, RotateCw, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import type { LucideIcon } from 'lucide-react'
+import { ReadError } from '@/components/common/ReadError'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useOverviewContent } from '@/features/workspace/content'
 import type { ResourceState } from '@/hooks/useResource'
-import { errorCode, NETWORK } from '@/services/api/errors'
 
 type Frame = { title: ReactNode; icon?: LucideIcon; wide?: boolean }
 
@@ -32,22 +30,6 @@ export function OverviewCard({
         </CardContent>
       </Card>
     </section>
-  )
-}
-
-export function ReadError({ error, reload }: Pick<ResourceState<unknown>, 'error' | 'reload'>) {
-  const copy = useOverviewContent()
-  return (
-    <div role="alert" className="flex flex-wrap items-center gap-2 text-sm dark:text-destructive">
-      <AlertCircle aria-hidden className="size-4 shrink-0" />
-      <span className="min-w-32 flex-1">
-        {errorCode(error) === NETWORK ? copy.errors.network : copy.errors.server}
-      </span>
-      <Button type="button" variant="outline" size="sm" onClick={reload}>
-        <RotateCw aria-hidden />
-        {copy.retry}
-      </Button>
-    </div>
   )
 }
 

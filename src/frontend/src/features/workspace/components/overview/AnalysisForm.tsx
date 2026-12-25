@@ -1,31 +1,46 @@
 import { useId, useState } from 'react'
 import { ArrowUp, FileText, Gauge, Link2, LoaderCircle, Newspaper } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ROUTES } from '@/config/appConfig'
+import { quotaState } from '@/features/billing/quota'
+import { getBilling } from '@/features/billing/services/billingApi'
+import { usePlansContent } from '@/features/billing/components/plans/content'
+import { useResource } from '@/hooks/useResource'
 import { useOverviewContent } from '@/features/workspace/content'
-import { localTime } from '@/utils/workspaceTime'
-import { ReadError } from './OverviewCard'
+import { localTime, shortDate } from '@/utils/workspaceTime'
+import { ReadError } from '@/components/common/ReadError'
 import { type SubmissionProps, useSubmitAnalysis } from './useSubmitAnalysis'
 
 function Quota({ quota }: Pick<SubmissionProps, 'quota'>) {
   const copy = useOverviewContent()
+  const plans = usePlansContent()
+  const billing = useResource(getBilling)
   const { data } = quota
-  const exhausted = data && data.used >= data.limit
+  const state = data && quotaState(data)
+  function label({ left, dayLimit, reason, availableAt }: NonNullable<typeof state>) {
+    if (reason === 'CLOSED') return plans.closedTitle
+    if (reason === 'CYCLE') return copy.exhaustedCycle(shortDate(availableAt.slice(0, 10)))
+    if (reason === 'SELF') return copy.exhaustedSelf(localTime(availableAt))
+    if (reason === 'DAY') return copy.exhausted(localTime(availableAt))
+    return copy.quota(left, dayLimit)
+  }
   return (
     <div className="flex flex-wrap items-center gap-2" aria-live="polite">
       {quota.status === 'loading' && <Skeleton className="h-4 w-36 bg-foreground/10" />}
       {quota.error !== undefined && <ReadError {...quota} />}
-      {data && (
-        <span
-          className={`workspace-status flex items-center gap-1.5 rounded-full bg-muted px-2 py-2 text-xs font-medium tabular-nums shadow-xs sm:px-3 ${exhausted ? 'dark:text-negative' : 'dark:text-positive'}`}
+      {state && (
+        <Link
+          to={ROUTES.billing}
+          className={`workspace-status flex items-center gap-1.5 rounded-full bg-muted px-2 py-2 text-xs font-medium tabular-nums shadow-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring sm:px-3 ${state.left === 0 ? 'dark:text-negative' : 'dark:text-positive'}`}
         >
           <Gauge className="size-4 shrink-0" aria-hidden />
-          {exhausted
-            ? copy.exhausted(localTime(data.resetsAt))
-            : copy.quota(data.limit - data.used, data.limit)}
-        </span>
+          {label(state)}
+        </Link>
       )}
+      {state?.left === 0 && billing.data && billing.data.plan !== 'PRO' && <Link className="text-(--link) underline dark:text-chart-3" to={ROUTES.billingPlans}>{plans.seePlans}</Link>}
     </div>
   )
 }

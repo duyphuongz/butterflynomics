@@ -1,21 +1,23 @@
 import { CircleCheck, Flame } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useOverviewContent } from '@/features/workspace/content'
+import { useAnalysisContent, useOverviewContent } from '@/features/workspace/content'
 import { getHotNews } from '@/features/workspace/services/overviewApi'
 import { topicPhoto } from '@/features/workspace/topicPhotos'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useResource } from '@/hooks/useResource'
 import type { HotCluster } from '@/types/workspace.types'
 import { dateTime } from '@/utils/workspaceTime'
+import { AnalysisLink } from './AnalysisLink'
 import { NewsCoverage } from './NewsCoverage'
 import { NewsPhoto } from './NewsPhoto'
 import { ListCard } from './OverviewCard'
-import { RelativeTime } from './RelativeTime'
+import { RelativeTime } from '@/components/common/RelativeTime'
 import { type SubmissionProps, useSubmitAnalysis } from './useSubmitAnalysis'
 
 function Story({ story, ...props }: SubmissionProps & { story: HotCluster }) {
   const copy = useOverviewContent()
+  const { view } = useAnalysisContent()
   const { submit, disabled, sending, message } = useSubmitAnalysis(props)
   return (
     <li className="flex flex-col justify-center gap-2.5 py-4 first:pt-0 last:pb-0 lg:gap-1.5 lg:py-3">
@@ -46,10 +48,15 @@ function Story({ story, ...props }: SubmissionProps & { story: HotCluster }) {
           <RelativeTime iso={story.firstSeenAt} />
         </div>
         {story.analysisId !== null ? (
-          <span className="workspace-status flex items-center gap-1 py-1 font-medium text-foreground dark:text-positive">
+          <AnalysisLink
+            id={story.analysisId}
+            title={story.title}
+            className="flex items-center gap-1 py-1 text-(--link) dark:text-chart-3"
+          >
             <CircleCheck className="size-3.5" aria-hidden />
-            {copy.available}
-          </span>
+            <span>{view}</span>
+            <span className="sr-only"> — {story.title}</span>
+          </AnalysisLink>
         ) : (
           <Button
             type="button"

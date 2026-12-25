@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useNavigation } from './app-shared'
 import { AppHeader } from '@/features/workspace/components/shell/app-header'
 import { AppSidebar } from '@/features/workspace/components/shell/app-sidebar'
 
@@ -13,13 +14,14 @@ import { AppSidebar } from '@/features/workspace/components/shell/app-sidebar'
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const { page, navGroups } = useNavigation(pathname)
   return (
     <TooltipProvider>
       <div className="app-workspace overflow-hidden">
         <SidebarProvider className="relative h-svh">
-          <AppSidebar pathname={pathname} />
-          <SidebarInset className="md:peer-data-[variant=inset]:ml-0">
-            <AppHeader pathname={pathname} />
+          <AppSidebar pathname={page?.path} navGroups={navGroups} />
+          <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:ml-0">
+            <AppHeader page={page} />
             <div className="workspace-scroll flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6 lg:gap-3 lg:py-4">
               {children}
             </div>

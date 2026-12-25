@@ -7,7 +7,7 @@ import {
   LogOutIcon,
   UserIcon,
 } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -31,12 +31,17 @@ export function NavUser() {
   const { workspace, mock } = useWorkspaceContent()
   const session = useSession()
   const navigate = useNavigate()
+  const location = useLocation()
   const email = session.status === 'authenticated' ? session.user.email : ''
 
   // Về trang chủ trước rồi mới xóa phiên: nếu xóa trước, RequireAuth sẽ kịp
   // chuyển sang trang đăng nhập (kèm next) thay vì về trang chủ.
   const onLogout = async () => {
-    await navigate(ROUTES.home)
+    // Trang công khai thì ở lại, khung đổi sang khung khách.
+    const publicPage = [ROUTES.ledger, ROUTES.validation].some(
+      (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+    )
+    if (!publicPage) await navigate(ROUTES.home, { flushSync: true })
     signOut()
   }
 
