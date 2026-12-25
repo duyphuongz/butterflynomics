@@ -225,7 +225,9 @@ describe('Workspace: trang Tài khoản', () => {
     renderAt('/workspace/account')
     await screen.findByLabelText(changePassword.oldPassword)
     await fillChangePassword('Cu!23456')
-    expect(await screen.findByRole('status')).toHaveTextContent(changePassword.successTitle)
+    expect(
+      (await screen.findByText(changePassword.successTitle)).closest('[role=status]'),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText(changePassword.oldPassword)).toHaveValue('')
   })
 })
