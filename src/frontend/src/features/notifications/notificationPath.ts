@@ -7,6 +7,8 @@ export function notificationPath(target: NotificationTarget | null): string | nu
       return analysisPath(target.id)
     case 'LIVE':
       return `${ROUTES.adminLive}?${new URLSearchParams({ run: target.id })}`
+    case 'SYSTEM':
+      return ROUTES.admin
     case 'PROVIDER':
       return ROUTES.adminProvider.replace(':provider', encodeURIComponent(target.id))
     case 'COST':

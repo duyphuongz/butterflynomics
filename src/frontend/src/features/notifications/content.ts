@@ -22,6 +22,7 @@ export const notificationContent = {
     kinds: {
       REPORT_DONE: 'Báo cáo xong',
       ANALYSIS_FAILED: 'Bài lỗi',
+      JOB: 'Job nền lỗi hoặc quá hạn',
       PROVIDER: 'API lỗi hoặc tạm dừng',
       COST: 'Chi phí chạm ngưỡng',
       BILLING: 'Gói và thanh toán',
@@ -45,6 +46,7 @@ export const notificationContent = {
     kinds: {
       REPORT_DONE: 'Report complete',
       ANALYSIS_FAILED: 'Analysis failed',
+      JOB: 'Background job failed or overdue',
       PROVIDER: 'API error or paused',
       COST: 'Cost threshold reached',
       BILLING: 'Plan and billing',
@@ -56,7 +58,6 @@ type Param = string | number | undefined
 
 const vi = {
   reportDone: 'Báo cáo đã xong',
-  runDone: (id: Param) => `Báo cáo ${id} đã xong`,
   failed: 'Phân tích bị lỗi',
   failures: {
     NOT_POLICY_NEWS: 'Bài không phải tin chính sách',
@@ -66,6 +67,15 @@ const vi = {
   runFailed: (id: Param) => `Phân tích ${id} bị lỗi`,
   system: 'Hệ thống tự chạy',
   user: 'Người dùng gửi',
+  jobs: {
+    NEWS_COLLECT: 'Thu thập tin',
+    SCORE: 'Chấm điểm',
+    SEC_INGEST: 'Nhập dữ liệu SEC',
+    BACKTEST: 'Backtest',
+  } as Record<string, string>,
+  jobFailed: (name: string) => `${name} bị lỗi`,
+  jobOverdue: (name: string) => `${name} quá hạn`,
+  jobDetail: 'Xem ở Tổng quan hệ thống',
   providers: {
     gemini: 'Gemini',
     tinyfish: 'TinyFish',
@@ -89,7 +99,6 @@ const vi = {
 }
 const en: typeof vi = {
   reportDone: 'Report ready',
-  runDone: (id) => `Report ${id} is ready`,
   failed: 'Analysis failed',
   failures: {
     NOT_POLICY_NEWS: 'Article is not policy news',
@@ -99,6 +108,15 @@ const en: typeof vi = {
   runFailed: (id) => `Analysis ${id} failed`,
   system: 'Started by the system',
   user: 'Submitted by a user',
+  jobs: {
+    NEWS_COLLECT: 'News collection',
+    SCORE: 'Scoring',
+    SEC_INGEST: 'SEC ingestion',
+    BACKTEST: 'Backtest',
+  },
+  jobFailed: (name) => `${name} failed`,
+  jobOverdue: (name) => `${name} is overdue`,
+  jobDetail: 'See System overview',
   providers: {
     gemini: 'Gemini',
     tinyfish: 'TinyFish',
@@ -135,11 +153,15 @@ export function notificationText(
   const bad = (title: string, detail: string) => ({ title, detail, bad: true })
   switch (kind) {
     case 'REPORT_DONE':
-      return p.runId ? good(t.runDone(p.runId), t.system) : good(t.reportDone, String(p.title))
+      return good(t.reportDone, String(p.title))
     case 'ANALYSIS_FAILED':
       return p.runId
         ? bad(t.runFailed(p.runId), origin)
         : bad(t.failures[String(p.failure)] ?? t.failed, String(p.title))
+    case 'JOB': {
+      const name = t.jobs[String(p.job)] ?? String(p.job)
+      return bad(p.state === 'OVERDUE' ? t.jobOverdue(name) : t.jobFailed(name), t.jobDetail)
+    }
     case 'PROVIDER': {
       const name = t.providers[String(p.provider)] ?? String(p.provider)
       return bad(

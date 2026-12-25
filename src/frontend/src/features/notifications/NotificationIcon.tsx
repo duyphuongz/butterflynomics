@@ -1,9 +1,17 @@
-import { CircleAlert, CircleCheck, CircleDollarSign, CreditCard, Plug } from 'lucide-react'
+import {
+  CalendarX2,
+  CircleAlert,
+  CircleCheck,
+  CircleDollarSign,
+  CreditCard,
+  Plug,
+} from 'lucide-react'
 import type { NotificationKind } from '@/types/notification.types'
 
 const icons = {
   REPORT_DONE: CircleCheck,
   ANALYSIS_FAILED: CircleAlert,
+  JOB: CalendarX2,
   PROVIDER: Plug,
   COST: CircleDollarSign,
   BILLING: CreditCard,

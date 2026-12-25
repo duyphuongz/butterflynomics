@@ -38,6 +38,42 @@ describe('quyền', () => {
     expect(handleMockRequest('/api/me/notifications').status).toBe(401)
   })
 
+  it('quản trị viên bị từ chối ở mọi API của người dùng', async () => {
+    const admin = await login(ADMIN_ACCOUNT as Account)
+    const url = 'https://example.com/new-tariff'
+    expect(admin('/api/me/analyses', 'POST', { type: 'URL', url }).status).toBe(403)
+    for (const path of [
+      '/api/analyses/a-demo-1',
+      '/api/me/quota',
+      '/api/me/analyses',
+      '/api/me/ledger-results',
+      '/api/me/milestones',
+      '/api/me/usage',
+      '/api/me/billing',
+      '/api/me/billing/settings',
+      '/api/me/invoices',
+    ])
+      expect(admin(path).status, path).toBe(403)
+    expect(admin('/api/me').status).toBe(200)
+  })
+
+  it('hộp thư cũ của quản trị viên bỏ bài và gói cước của chính họ', async () => {
+    const old = { id: 'old', params: {}, at: new Date(START).toISOString(), read: false }
+    const inbox = {
+      since: 0,
+      items: [
+        { ...old, kind: 'ANALYSIS_FAILED', target: { page: 'ANALYSIS', id: 'a' } },
+        { ...old, id: 'old-2', kind: 'BILLING', target: { page: 'BILLING' } },
+      ],
+      settings: {},
+      openErrors: [],
+    }
+    localStorage.setItem('bfn.mock.notifications', JSON.stringify({ [ADMIN_ACCOUNT.email]: inbox }))
+    const { items } = await page(await login(ADMIN_ACCOUNT as Account))
+    expect(items.length).toBeGreaterThan(0)
+    expect(items.some((item) => item.id.startsWith('old'))).toBe(false)
+  })
+
   it('người thường không nhận và không thấy cài đặt PROVIDER, COST', async () => {
     const call = await login(DEMO_ACCOUNT)
     expect(kinds((await page(call)).items)).not.toContain('PROVIDER')
@@ -59,7 +95,12 @@ describe('quyền', () => {
     expect(admin('/api/admin/costs/budget', 'PUT', lower).status).toBe(200)
     const { items } = await page(admin)
     expect(items.filter((item) => item.kind === 'COST')).toHaveLength(3)
-    expect(kinds(items)).toEqual(new Set(['REPORT_DONE', 'ANALYSIS_FAILED', 'PROVIDER', 'COST']))
+    expect(kinds(items)).toEqual(new Set(['ANALYSIS_FAILED', 'JOB', 'PROVIDER', 'COST']))
+    const jobs = items.filter((item) => item.kind === 'JOB').map((item) => item.params)
+    expect(jobs).toContainEqual({ job: 'SCORE', state: 'FAILED' })
+    expect(jobs).toContainEqual({ job: 'SCORE', state: 'OVERDUE' })
+    const pages = new Set(items.map((item) => item.target?.page))
+    expect(pages).toEqual(new Set(['LIVE', 'SYSTEM', 'PROVIDER', 'COST']))
     expect(items.some((item) => item.params.origin === 'USER')).toBe(true)
     for (const item of items) expect(item.params).not.toHaveProperty('title')
     expect(JSON.stringify(items)).not.toContain('Bí mật')
@@ -140,7 +181,7 @@ describe('đã đọc và cài đặt', () => {
 
   it('loại đã tắt không vào danh sách và không tính chưa đọc', async () => {
     const call = await login(ADMIN_ACCOUNT as Account)
-    const all = { REPORT_DONE: true, ANALYSIS_FAILED: true, PROVIDER: true, COST: true }
+    const all = { ANALYSIS_FAILED: true, JOB: true, PROVIDER: true, COST: true }
     const before = await page(call)
     const hidden = before.items.filter((item) => item.kind === 'PROVIDER' && !item.read).length
     call('/api/me/notification-settings', 'PUT', { ...all, PROVIDER: false })

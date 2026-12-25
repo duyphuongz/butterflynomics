@@ -51,7 +51,8 @@ type Inbox = {
 }
 
 const userKinds: SettingKind[] = ['REPORT_DONE', 'ANALYSIS_FAILED']
-const adminKinds: SettingKind[] = [...userKinds, 'PROVIDER', 'COST']
+/** Quản trị viên chỉ nhận sự kiện của hệ thống (spec 020). */
+const adminKinds: SettingKind[] = ['ANALYSIS_FAILED', 'JOB', 'PROVIDER', 'COST']
 const kindsFor = (user: Me) => (user.role === 'ADMIN' ? adminKinds : userKinds)
 
 /* ── Kho ── */
@@ -98,22 +99,49 @@ function ownAnalyses(analyses: AnalysisSummary[]): Fact[] {
   })
 }
 
-/** Bài hệ thống xong, và mọi bài bị lỗi. Không có tiêu đề. Bài quản trị tự dừng thì không báo. */
-function systemRuns(now: number, empty: boolean): Fact[] {
-  return endedRuns(now, empty).flatMap(({ id, origin, status, at }): Fact[] => {
-    if (status !== 'FAILED' && !(status === 'DONE' && origin === 'SYSTEM')) return []
-    const done = status === 'DONE'
-    return [
-      {
-        id: `run:${id}`,
-        kind: done ? 'REPORT_DONE' : 'ANALYSIS_FAILED',
-        params: done ? { runId: id } : { runId: id, origin },
-        target: { page: 'LIVE', id },
-        at: new Date(at).toISOString(),
-        sample: id.startsWith('live-'),
-      },
-    ]
-  })
+/** Mọi bài bị lỗi, không có tiêu đề. Bài quản trị tự dừng thì không báo. */
+function failedRuns(now: number, empty: boolean): Fact[] {
+  return endedRuns(now, empty)
+    .filter(({ status }) => status === 'FAILED')
+    .map(({ id, origin, at }) => ({
+      id: `run:${id}`,
+      kind: 'ANALYSIS_FAILED',
+      params: { runId: id, origin },
+      target: { page: 'LIVE', id },
+      at: new Date(at).toISOString(),
+      sample: id.startsWith('live-'),
+    }))
+}
+
+/** Job nền bị lỗi hoặc quá hạn. Bài phân tích lỗi đã có loại riêng. */
+function jobFacts(): Fact[] {
+  const { jobs, errors } = adminData(adminScenario())
+  const target = { page: 'SYSTEM' } as const
+  return [
+    ...errors
+      .filter(({ jobType }) => jobType !== 'ANALYZE')
+      .map(({ id, jobType, at }): Fact => ({
+        id: `job:${id}`,
+        kind: 'JOB',
+        params: { job: jobType, state: 'FAILED' },
+        target,
+        at,
+      })),
+    ...jobs.flatMap(({ type, overdue, lastSucceededAt }): Fact[] =>
+      overdue && lastSucceededAt
+        ? [
+            {
+              id: `job:${type}:overdue:${lastSucceededAt}`,
+              kind: 'JOB',
+              params: { job: type, state: 'OVERDUE' },
+              target,
+              // Các job theo lịch đều chạy hằng ngày.
+              at: new Date(Date.parse(lastSucceededAt) + DAY).toISOString(),
+            },
+          ]
+        : [],
+    ),
+  ]
 }
 
 function costs(noBudget: boolean): Fact[] {
@@ -256,30 +284,36 @@ function billingFacts(
 /* ── Hộp thư ── */
 
 function collect(user: Me, inbox: Inbox, first: boolean, now: number) {
-  const account = readAccount(user, now)
-  const facts = [...ownAnalyses(account.analyses), ...billingFacts(account, now)]
+  const facts: Fact[] = []
   if (user.role === 'ADMIN') {
     const scenario = adminScenario()
+    // Hộp thư lưu từ bản trước còn bài và gói cước của chính quản trị viên.
+    inbox.items = inbox.items.filter(
+      ({ target }) => target?.page !== 'ANALYSIS' && target?.page !== 'BILLING',
+    )
     facts.push(
-      ...systemRuns(now, scenario === 'empty'),
+      ...failedRuns(now, scenario === 'empty'),
+      ...jobFacts(),
       ...providerFacts(inbox),
       ...costs(scenario === 'no-budget'),
     )
+  } else {
+    const account = readAccount(user, now)
+    facts.push(...ownAnalyses(account.analyses), ...billingFacts(account, now))
   }
   const known = new Set(inbox.items.map((item) => item.id))
-  const latestSample = { REPORT_DONE: -Infinity, ANALYSIS_FAILED: -Infinity }
-  for (const { id, kind, at } of inbox.items)
-    if (id.startsWith('run:live-') && (kind === 'REPORT_DONE' || kind === 'ANALYSIS_FAILED'))
-      latestSample[kind] = Math.max(latestSample[kind], Date.parse(at))
+  let latestSample = -Infinity
+  for (const { id, at } of inbox.items)
+    if (id.startsWith('run:live-')) latestSample = Math.max(latestSample, Date.parse(at))
 
   for (const { sample, ...fact } of facts.sort((a, b) => a.at.localeCompare(b.at))) {
     if (known.has(fact.id)) continue
     // Dữ liệu minh họa có thể ghi giờ sau đồng hồ máy.
     const time = Math.min(Date.parse(fact.at), now)
     if (time < inbox.since) continue
-    if (sample && (fact.kind === 'REPORT_DONE' || fact.kind === 'ANALYSIS_FAILED')) {
-      if (time - latestSample[fact.kind] < SAMPLE_GAP) continue
-      latestSample[fact.kind] = time
+    if (sample) {
+      if (time - latestSample < SAMPLE_GAP) continue
+      latestSample = time
     }
     inbox.items.unshift({
       ...fact,
@@ -331,7 +365,7 @@ export function handleNotificationRequest(
   const inbox = (store[user.email] ??= {
     since: now - FIRST_DAYS * DAY,
     items: [],
-    settings: { REPORT_DONE: true, ANALYSIS_FAILED: true, PROVIDER: true, COST: true },
+    settings: {},
     openErrors: [],
   })
   const kinds = kindsFor(user)

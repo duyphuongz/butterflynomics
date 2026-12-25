@@ -23,7 +23,7 @@ export function NotificationBell({ admin }: { admin: boolean }) {
   const { setToast } = n
   const closeToast = useCallback(() => setToast(null), [setToast])
   const kinds: Exclude<NotificationKind, 'BILLING'>[] = admin
-    ? ['REPORT_DONE', 'ANALYSIS_FAILED', 'PROVIDER', 'COST']
+    ? ['ANALYSIS_FAILED', 'JOB', 'PROVIDER', 'COST']
     : ['REPORT_DONE', 'ANALYSIS_FAILED']
   return (
     <>
@@ -101,18 +101,20 @@ export function NotificationBell({ admin }: { admin: boolean }) {
                   {t.kinds[kind]}
                 </label>
               ))}
-              <div className="px-2 py-2">
-                {t.kinds.BILLING}
-                <p className="text-xs text-ink-muted">
-                  <Link
-                    className="text-(--link) dark:text-chart-3 underline"
-                    to={ROUTES.billing}
-                    onClick={() => setOpen(false)}
-                  >
-                    {t.billingLink}
-                  </Link>
-                </p>
-              </div>
+              {!admin && (
+                <div className="px-2 py-2">
+                  {t.kinds.BILLING}
+                  <p className="text-xs text-ink-muted">
+                    <Link
+                      className="text-(--link) dark:text-chart-3 underline"
+                      to={ROUTES.billing}
+                      onClick={() => setOpen(false)}
+                    >
+                      {t.billingLink}
+                    </Link>
+                  </p>
+                </div>
+              )}
             </div>
           ) : (
             <>

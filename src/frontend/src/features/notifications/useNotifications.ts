@@ -10,6 +10,7 @@ import {
 const defaults: NotificationSettings = {
   REPORT_DONE: true,
   ANALYSIS_FAILED: true,
+  JOB: true,
   PROVIDER: true,
   COST: true,
 }
