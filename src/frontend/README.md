@@ -80,7 +80,7 @@ pnpm dev:mock
 Mở http://localhost:5173 rồi đăng nhập bằng tài khoản thử **demo@butterflynomics.dev / Demo@1234** (cũng hiện ngay trên trang đăng nhập). Có thể đăng ký tài khoản mới; dữ liệu chỉ lưu trong localStorage của trình duyệt (key `bfn.mock.*`, xóa đi là về trạng thái ban đầu).
 
 - `src/mocks/mockApi.ts` chặn mọi `fetch` tới `/api/*` và trả lời đúng hợp đồng API của backend (login, register, refresh có xoay vòng, me, change-password, 401 body rỗng khi token sai), nên toàn bộ luồng token chạy như thật.
-- Tài khoản quản trị thử là **admin@butterflynomics.dev**, mật khẩu hiện trên trang đăng nhập. Tài khoản này mở được các trang `/workspace/admin`.
+- Tài khoản quản trị thử là **admin@butterflynomics.dev**, mật khẩu hiện trên trang đăng nhập. Tài khoản này mở được các trang `/admin`.
 - Workspace hiện nhãn "Chế độ mock" ở header và menu tài khoản đầy đủ của mẫu.
 - Cờ `__MOCK_API__` được Vite thay bằng `true/false` lúc build (`vite.config.ts`). Bản build thật (`pnpm build`) không chứa code mock.
 - Nếu Docker đang chạy dịch vụ `web` ở cổng 5173, dừng nó trước (`docker compose stop web`) hoặc Vite sẽ chuyển sang cổng 5174.
