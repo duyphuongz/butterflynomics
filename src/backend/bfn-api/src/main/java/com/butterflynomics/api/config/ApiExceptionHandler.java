@@ -18,12 +18,14 @@ import com.butterflynomics.api.common.ApiError;
 import com.butterflynomics.api.common.ApiResponse;
 import com.butterflynomics.api.common.ErrorCode;
 import com.butterflynomics.api.common.FieldIssue;
+import com.butterflynomics.application.ai.AiUnavailableException;
 import com.butterflynomics.application.auth.exceptions.EmailAlreadyUsedException;
 import com.butterflynomics.application.auth.exceptions.InvalidCredentialsException;
 import com.butterflynomics.application.auth.exceptions.InvalidRefreshTokenException;
 import com.butterflynomics.application.auth.exceptions.InvalidRegisterException;
 import com.butterflynomics.application.auth.exceptions.UserNotFoundException;
 import com.butterflynomics.application.news.exceptions.NewsUnavailableException;
+import com.butterflynomics.application.news.exceptions.NoArticleDescriptionException;
 import com.butterflynomics.application.news.exceptions.StoryNotFoundException;
 import com.butterflynomics.domain.user.ConfirmPasswordNotMatchedException;
 import com.butterflynomics.domain.user.InvalidDomainValueException;
@@ -119,5 +121,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ApiResponse<Void>> newsUnavailable(NewsUnavailableException ex) {
         log.warn("News source unavailable", ex); // lý do thật chỉ nằm trong log
         return ApiResponse.error(ErrorCode.SERVICE_UNAVAILABLE, "News is temporarily unavailable", List.of());
+    }
+
+    @ExceptionHandler(NoArticleDescriptionException.class)
+    ResponseEntity<ApiResponse<Void>> noArticleDescription(NoArticleDescriptionException ex) {
+        return ApiResponse.error(ErrorCode.NOT_FOUND, ex.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(AiUnavailableException.class)
+    ResponseEntity<ApiResponse<Void>> aiUnavailable(AiUnavailableException ex) {
+        log.warn("AI unavailable", ex); // lý do thật chỉ nằm trong log
+        return ApiResponse.error(ErrorCode.SERVICE_UNAVAILABLE, "AI is temporarily unavailable", List.of());
     }
 }

@@ -6,6 +6,7 @@ import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.butterflynomics.application.ai.TextGenerator;
 import com.butterflynomics.application.auth.PasswordHasher;
 import com.butterflynomics.application.auth.RefreshTokenVerifier;
 import com.butterflynomics.application.auth.TokenIssuer;
@@ -21,6 +22,10 @@ import com.butterflynomics.application.news.hotnews.GetHotNewsService;
 import com.butterflynomics.application.news.hotnews.GetHotNewsUseCase;
 import com.butterflynomics.application.news.storyarticles.GetStoryArticlesService;
 import com.butterflynomics.application.news.storyarticles.GetStoryArticlesUseCase;
+import com.butterflynomics.application.news.storysummary.GetStorySummaryService;
+import com.butterflynomics.application.news.storysummary.GetStorySummaryUseCase;
+import com.butterflynomics.application.news.storysummary.RememberedStorySummary;
+import com.butterflynomics.application.news.ArticleDescriptionSource;
 import com.butterflynomics.application.news.NewsSource;
 import com.butterflynomics.application.news.hotnews.RememberedHotNews;
 import com.butterflynomics.application.user.UserRepository;
@@ -63,5 +68,13 @@ public class UseCaseConfig {
     @Bean
     GetStoryArticlesUseCase getStoryArticlesUseCase(GetHotNewsUseCase getHotNewsUseCase) {
         return new GetStoryArticlesService(getHotNewsUseCase);
+    }
+
+    @Bean
+    GetStorySummaryUseCase getStorySummaryUseCase(GetStoryArticlesUseCase getStoryArticlesUseCase,
+            ArticleDescriptionSource descriptionSource, TextGenerator textGenerator, Clock clock) {
+        GetStorySummaryService service = new GetStorySummaryService(getStoryArticlesUseCase, descriptionSource,
+                textGenerator, clock);
+        return new RememberedStorySummary(service, clock, Duration.ofHours(1));
     }
 }
