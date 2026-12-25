@@ -54,7 +54,7 @@ it('danh sách có bốn trạng thái bằng chữ, tên là liên kết ở c�
   for (const table of [apis, changes]) {
     expect(within(table).getAllByRole('link', { name: 'Gemini' })[0]).toHaveAttribute(
       'href',
-      '/workspace/admin/api/gemini',
+      '/admin/api/gemini',
     )
   }
   expect(changes).toHaveTextContent('6144 token')
@@ -148,10 +148,7 @@ it('mã không có trả thông báo và lối về danh sách', async () => {
   read.mockRejectedValue(new ApiError(404, 'NOT_FOUND', ''))
   open('unknown')
   await screen.findByText('Không tìm thấy API')
-  expect(screen.getByRole('link', { name: 'Cấu hình API' })).toHaveAttribute(
-    'href',
-    '/workspace/admin/api',
-  )
+  expect(screen.getByRole('link', { name: 'Cấu hình API' })).toHaveAttribute('href', '/admin/api')
   expect(screen.queryByRole('button')).toBeNull()
 })
 

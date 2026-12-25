@@ -15,7 +15,7 @@ afterEach(() => {
 })
 function open(month = '2026-12') {
   render(
-    <MemoryRouter initialEntries={[`/workspace/admin/costs?month=${month}`]}>
+    <MemoryRouter initialEntries={[`/admin/costs?month=${month}`]}>
       <AdminCostsPage />
     </MemoryRouter>,
   )
@@ -30,7 +30,7 @@ it('hiện cảnh báo giá thiếu và nối từng API khi đổi cách chia',
   fireEvent.click(screen.getByRole('button', { name: 'API', pressed: false }))
   expect(screen.getByRole('link', { name: 'TinyFish' })).toHaveAttribute(
     'href',
-    '/workspace/admin/api/tinyfish',
+    '/admin/api/tinyfish',
   )
   expect(screen.getByRole('button', { name: 'API', pressed: true })).toBeInTheDocument()
 })
@@ -42,7 +42,7 @@ it('không có ngân sách thì không vẽ mức ngân sách', async () => {
   expect(screen.queryByText('Khi gần hết ngân sách')).toBeNull()
   expect(screen.getByRole('link', { name: 'Đặt ngân sách' })).toHaveAttribute(
     'href',
-    '/workspace/admin/costs/budget',
+    '/admin/costs/budget',
   )
 })
 
@@ -52,23 +52,17 @@ it('dẫn sang trang Ngân sách và báo đang ngừng tự phân tích', async
   open()
   expect(await screen.findByText(/^Đang ngừng tự phân tích/)).toBeInTheDocument()
   for (const name of ['Chỉnh ngân sách', 'Chỉnh'])
-    expect(screen.getByRole('link', { name })).toHaveAttribute(
-      'href',
-      '/workspace/admin/costs/budget',
-    )
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/admin/costs/budget')
 })
 
 it('tháng chưa có chi tiết có đường về tháng hiện tại', async () => {
   request.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'missing'))
   open('2026-11')
   expect(await screen.findByText('Chưa có chi tiết tháng 11/2026')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Về tháng này' })).toHaveAttribute(
-    'href',
-    '/workspace/admin/costs',
-  )
+  expect(screen.getByRole('link', { name: 'Về tháng này' })).toHaveAttribute('href', '/admin/costs')
 })
 
-it.each(['/workspace/admin/costs', '/workspace/admin/costs?month=invalid'])(
+it.each(['/admin/costs', '/admin/costs?month=invalid'])(
   'tháng mặc định lấy từ API tại %s dù đồng hồ sang tháng sau',
   async (path) => {
     vi.useFakeTimers()

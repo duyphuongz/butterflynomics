@@ -40,11 +40,13 @@ function Content({ id }: { id: string }) {
   const missing = errorCode(error) === 'NOT_FOUND'
   useTabTitle(data?.title ?? (missing ? t.detail.notFoundTitle : t.title))
   const signedIn = session.status === 'authenticated'
+  // Quản trị viên không vào workspace nên không có link này.
+  const admin = signedIn && session.user.role === 'ADMIN'
   return (
     <>
       <div className="mx-auto flex w-full max-w-4xl shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 xl:max-w-[90rem]">
         <Back to={ROUTES.ledger + filterSearch(params)}>{t.detail.back}</Back>
-        {data && (
+        {data && !admin && (
           // Đăng nhập xong tới thẳng bản phân tích của bài này trong workspace, nơi có bản đồ.
           <Go
             to={

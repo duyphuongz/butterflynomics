@@ -38,7 +38,7 @@ it('hiện bảy khối, ô tìm và liên kết đối tượng ở cả hai đ
   expect(table.getAllByRole('row')).toHaveLength(11)
   expect(table.getAllByRole('row')[1]).toHaveTextContent(/Công ty H.*Linh kiện điện tử.*0.52/)
   expect(table.getAllByRole('link')).toHaveLength(20)
-  expect(table.getAllByRole('link')[0]).toHaveAttribute('href', '/workspace/admin/graph/cong-ty-h')
+  expect(table.getAllByRole('link')[0]).toHaveAttribute('href', '/admin/graph/cong-ty-h')
   expect(screen.getByText('Bấm tên để xem bằng chứng.')).toBeInTheDocument()
   expect(screen.getByRole('combobox', { name: 'Tìm trong đồ thị' })).toBeInTheDocument()
 })

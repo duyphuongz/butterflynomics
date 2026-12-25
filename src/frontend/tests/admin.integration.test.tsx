@@ -23,6 +23,10 @@ beforeAll(async () => {
     import('@/pages/AdminApi'),
     import('@/pages/AdminProvider'),
     import('@/pages/WorkspaceAccount'),
+    import('@/pages/WorkspaceSettings'),
+    import('@/pages/Ledger'),
+    import('@/pages/LedgerAnalysis'),
+    import('@/pages/Validation/Validation'),
   ])
 })
 afterEach(() => {
@@ -33,6 +37,7 @@ afterEach(() => {
 function open(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
+  return router
 }
 
 async function login(account: typeof DEMO_ACCOUNT, unknownRole = false) {
@@ -52,17 +57,71 @@ it('ẩn nhóm với vai trò lạ dù email trùng quản trị viên', async (
   expect(getSession()).toMatchObject({ user: { role: 'USER' } })
   open('/workspace/account')
   await screen.findByRole('heading', { level: 1 })
-  expect(screen.queryByText(adminContent.vi.group)).toBeNull()
+  expect(screen.queryByText(adminContent.vi.menu.monitor)).toBeNull()
 })
 
 it.each(['', '/ai', '/analyses/x', '/graph', '/graph/x', '/api', '/api/gemini'])(
   'USER mở /admin%s thấy 404, không gọi API',
   async (suffix) => {
     const fetch = await login(DEMO_ACCOUNT)
-    open('/workspace/admin' + suffix)
+    open('/admin' + suffix)
     await screen.findByRole('heading', { name: notFound.title })
     expect(fetch).not.toHaveBeenCalled()
-    expect(screen.queryByText(adminContent.vi.group)).toBeNull()
+    expect(screen.queryByText(adminContent.vi.menu.monitor)).toBeNull()
+  },
+)
+
+it.each([
+  '/workspace',
+  '/workspace/analyses/a-demo-1',
+  '/workspace/analyses/a-demo-1/map',
+  '/workspace/analyses/a-demo-1/scenario',
+  '/workspace/billing',
+  '/workspace/billing/usage',
+  '/workspace/billing/plans',
+  '/workspace/billing/invoices',
+  '/workspace/account',
+  '/workspace/settings',
+])('ADMIN mở %s thì về khu quản trị, không gọi API người dùng', async (path) => {
+  const fetch = await login(ADMIN_ACCOUNT)
+  const router = open(path)
+  await screen.findByRole('heading', { name: adminContent.vi.overview, level: 1 })
+  expect(router.state.location.pathname).toBe('/admin')
+  const called = fetch.mock.calls.map(([url]) => url)
+  expect(called.filter((url) => !/^\/api\/(admin|me\/notification)/.test(url))).toEqual([])
+})
+
+it('menu quản trị chỉ có mục quản trị, tài khoản và cài đặt', async () => {
+  await login(ADMIN_ACCOUNT)
+  open('/admin/settings')
+  await screen.findByRole('heading', { level: 1, name: 'Cài đặt' })
+  const links = [...document.querySelectorAll('[data-sidebar=menu] a')]
+  expect(links.map((a) => a.getAttribute('href'))).toEqual([
+    '/admin',
+    '/admin/live',
+    '/admin/ai',
+    '/admin/graph',
+    '/admin/guide',
+    '/admin/api',
+    '/admin/costs',
+    '/admin/account',
+    '/admin/settings',
+  ])
+})
+
+it.each(['/ledger', '/ledger/ledger-sample-1', '/validation'])(
+  'ADMIN xem %s như khách, có lối về khu quản trị và không có lối vào workspace',
+  async (path) => {
+    await login(ADMIN_ACCOUNT)
+    open(path)
+    expect(await screen.findByRole('link', { name: 'Trang quản trị' })).toHaveAttribute(
+      'href',
+      '/admin',
+    )
+    await waitFor(() => expect(document.querySelector('[aria-busy=true]')).toBeNull())
+    await screen.findByRole('heading', { level: 1 })
+    const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    expect(links.filter((href) => /^\/(workspace|login)/.test(href ?? ''))).toEqual([])
   },
 )
 
@@ -74,12 +133,12 @@ it('dịch vụ không gửi yêu cầu quản trị khi phiên không có quy�
 
 it('mở cấu hình từ lỗi, giữ kỳ, gửi kiểm tra không kèm khóa và mất quyền thì rời trang', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  const path = '/workspace/admin?range=30d'
+  const path = '/admin?range=30d'
   open(path)
   await userEvent.click(await screen.findByRole('button', { name: 'Xem lỗi' }))
   expect(screen.getByRole('link', { name: 'Mở cấu hình nguồn giá' })).toHaveAttribute(
     'href',
-    '/workspace/admin/api/price',
+    '/admin/api/price',
   )
   await userEvent.click(screen.getByRole('button', { name: 'LLM_RATE_LIMIT' }))
   await userEvent.click(screen.getByRole('link', { name: 'Mở cấu hình Gemini' }))
@@ -105,15 +164,15 @@ it('mở cấu hình từ lỗi, giữ kỳ, gửi kiểm tra không kèm khóa 
 
 it('chưa đăng nhập cũng thấy 404 ở đường dẫn quản trị', async () => {
   signOut()
-  open('/workspace/admin')
+  open('/admin')
   await screen.findByRole('heading', { name: notFound.title })
 })
 
 it('ADMIN đi từ tài khoản đến tổng quan, mất quyền khi tải lại về 404', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  open('/workspace/account')
+  open('/admin/account')
   const link = await screen.findByRole('link', { name: adminContent.vi.overview })
-  expect(screen.getByText(adminContent.vi.group)).toBeInTheDocument()
+  expect(screen.getByText(adminContent.vi.menu.monitor)).toBeInTheDocument()
   await userEvent.click(link)
   const title = await screen.findByRole('heading', { name: adminContent.vi.overview, level: 1 })
   await waitFor(() => expect(title).toHaveFocus())
@@ -130,23 +189,23 @@ it('ADMIN đi từ tài khoản đến tổng quan, mất quyền khi tải lạ
 
 it('mở Hệ thống AI từ cảnh báo, giữ kỳ trên thanh bên và dừng hiển thị khi mất quyền', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  open('/workspace/admin?range=30d')
+  open('/admin?range=30d')
   const link = await screen.findByRole('link', { name: 'Xem các bài lỗi' })
-  expect(link).toHaveAttribute('href', '/workspace/admin/ai?range=30d&filter=failed')
+  expect(link).toHaveAttribute('href', '/admin/ai?range=30d&filter=failed')
   expect(screen.getByRole('link', { name: 'Xem các bài thiếu' })).toHaveAttribute(
     'href',
-    '/workspace/admin/ai?range=30d&filter=low',
+    '/admin/ai?range=30d&filter=low',
   )
   expect(screen.getByRole('link', { name: 'Chi phí theo bước' })).toHaveAttribute(
     'href',
-    '/workspace/admin/ai?range=30d#cost',
+    '/admin/ai?range=30d#cost',
   )
   const aiCard = screen
     .getByRole('heading', { name: 'Hệ thống AI' })
     .closest<HTMLElement>('[data-slot=card]')!
   expect(within(aiCard).getByRole('link', { name: 'Xem chi tiết' })).toHaveAttribute(
     'href',
-    '/workspace/admin/ai?range=30d',
+    '/admin/ai?range=30d',
   )
   await userEvent.click(link)
   await screen.findByText('an-7fd')
@@ -160,7 +219,7 @@ it('mở Hệ thống AI từ cảnh báo, giữ kỳ trên thanh bên và dừn
   )
   expect(screen.getByRole('link', { name: 'Tổng quan hệ thống' })).toHaveAttribute(
     'href',
-    '/workspace/admin?range=30d',
+    '/admin?range=30d',
   )
   expect(fetch.mock.calls.at(-1)?.[0]).toBe('/api/admin/ai?range=30d&filter=failed')
   fetch.mockResolvedValueOnce(fail(403, 'FORBIDDEN', 'Access denied'))
@@ -173,25 +232,25 @@ it('tách tiêu đề breadcrumb khỏi mục sáng trên các trang chi tiết'
   const items = [
     {
       title: 'AI',
-      path: '/workspace/admin/ai',
-      details: [{ path: '/workspace/admin/analyses/:id', title: 'Analysis' }],
+      path: '/admin/ai',
+      details: [{ path: '/admin/analyses/:id', title: 'Analysis' }],
     },
-    { title: 'API', path: '/workspace/admin/api', details: [{ path: '/workspace/admin/api/:id' }] },
+    { title: 'API', path: '/admin/api', details: [{ path: '/admin/api/:id' }] },
   ]
-  expect(currentPage(items, '/workspace/admin/analyses/x')).toMatchObject({
+  expect(currentPage(items, '/admin/analyses/x')).toMatchObject({
     title: 'Analysis',
     path: items[0].path,
   })
-  expect(currentPage(items, '/workspace/admin/api/gemini')).toMatchObject({
+  expect(currentPage(items, '/admin/api/gemini')).toMatchObject({
     title: 'API',
     path: items[1].path,
   })
-  expect(currentPage(items, '/workspace/admin/apis')).toBeUndefined()
+  expect(currentPage(items, '/admin/apis')).toBeUndefined()
 })
 
 it('từ danh sách tới bước lỗi và quay lại đúng kỳ, đúng bộ lọc', async () => {
   await login(ADMIN_ACCOUNT)
-  const list = '/workspace/admin/ai?range=30d&filter=failed'
+  const list = '/admin/ai?range=30d&filter=failed'
   open(list)
   await userEvent.click(await screen.findByRole('link', { name: 'an-7fd' }))
   await screen.findByRole('button', { name: /Viết báo cáo/, pressed: true })
@@ -212,7 +271,7 @@ it('từ danh sách tới bước lỗi và quay lại đúng kỳ, đúng bộ 
 
 it('từ Lỗi gần đây quay lại Tổng quan, mất quyền giữa chừng trở về 404', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  const path = '/workspace/admin?range=30d'
+  const path = '/admin?range=30d'
   open(path)
   await userEvent.click(await screen.findByRole('button', { name: 'LLM_RATE_LIMIT' }))
   await userEvent.click(screen.getByRole('link', { name: 'Xem bài lỗi' }))
@@ -229,14 +288,14 @@ it('từ Lỗi gần đây quay lại Tổng quan, mất quyền giữa chừng 
 
 it('mở Đồ thị từ Tổng quan, bỏ kỳ, thấy mục sáng và breadcrumb, 403 thì về 404', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  open('/workspace/admin?range=30d')
+  open('/admin?range=30d')
   const warning = await screen.findByRole('link', { name: 'Xem trong đồ thị' })
-  expect(warning).toHaveAttribute('href', '/workspace/admin/graph/cong-ty-c')
+  expect(warning).toHaveAttribute('href', '/admin/graph/cong-ty-c')
   const card = screen
     .getByRole('heading', { name: 'Đồ thị' })
     .closest<HTMLElement>('[data-slot=card]')!
   const detail = within(card).getByRole('link', { name: 'Xem chi tiết' })
-  expect(detail).toHaveAttribute('href', '/workspace/admin/graph')
+  expect(detail).toHaveAttribute('href', '/admin/graph')
   await userEvent.click(detail)
   await screen.findByText('892 quan hệ')
   await waitFor(() =>
@@ -256,7 +315,7 @@ it('mở Đồ thị từ Tổng quan, bỏ kỳ, thấy mục sáng và breadcr
 
 it('đi từ bài sang đối tượng và quay lại đúng bước, đúng bộ lọc', async () => {
   await login(ADMIN_ACCOUNT)
-  const list = '/workspace/admin/ai?range=30d&filter=failed'
+  const list = '/admin/ai?range=30d&filter=failed'
   open(list)
   await userEvent.click(await screen.findByRole('link', { name: 'an-7fd' }))
   await userEvent.click(await screen.findByRole('button', { name: /Trích sự kiện/ }))
@@ -277,12 +336,12 @@ it('đi từ bài sang đối tượng và quay lại đúng bước, đúng b�
 
 it('cảnh báo đi thẳng tới công ty, sang đối tượng khác bị thu quyền thì xóa nội dung', async () => {
   const fetch = await login(ADMIN_ACCOUNT)
-  open('/workspace/admin?range=30d')
+  open('/admin?range=30d')
   await userEvent.click(await screen.findByRole('link', { name: 'Xem trong đồ thị' }))
   await screen.findByRole('heading', { name: 'Công ty C' })
   expect(
     within(screen.getByRole('main')).getByRole('link', { name: 'Tổng quan hệ thống' }),
-  ).toHaveAttribute('href', '/workspace/admin?range=30d')
+  ).toHaveAttribute('href', '/admin?range=30d')
   fetch.mockResolvedValueOnce(fail(403, 'FORBIDDEN', 'Access denied'))
   await userEvent.click(within(screen.getByRole('table')).getByRole('link', { name: 'Mỹ' }))
   await screen.findByRole('heading', { name: notFound.title })

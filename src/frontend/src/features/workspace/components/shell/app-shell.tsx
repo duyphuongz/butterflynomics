@@ -7,7 +7,7 @@ import { AppHeader } from '@/features/workspace/components/shell/app-header'
 import { AppSidebar } from '@/features/workspace/components/shell/app-sidebar'
 
 /**
- * Khung của workspace: thanh bên trái + header + vùng nội dung.
+ * Khung của workspace và khu quản trị: thanh bên trái + header + vùng nội dung.
  * Đường dẫn hiện tại lấy từ React Router để tô mục menu đang mở và hiện breadcrumb.
  * SidebarInset render thẻ <main>, nên trang con không tự bọc <main> nữa.
  * Class app-workspace bật theme của template (styles/workspace-theme.css).

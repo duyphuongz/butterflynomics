@@ -16,7 +16,7 @@ afterEach(() => {
 })
 function open(suffix = '') {
   render(
-    <MemoryRouter initialEntries={['/workspace/admin/ai' + suffix]}>
+    <MemoryRouter initialEntries={['/admin/ai' + suffix]}>
       <AdminAi />
     </MemoryRouter>,
   )
@@ -30,7 +30,7 @@ it('trở về kỳ tuần và tất cả khi URL lạ, hiện 8 rồi mở và 
   expect(list.getAllByRole('link')).toHaveLength(8)
   expect(list.getByRole('link', { name: 'an-800' })).toHaveAttribute(
     'href',
-    '/workspace/admin/analyses/an-800',
+    '/admin/analyses/an-800',
   )
   expect(list.queryByText('$0.00')).toBeNull()
   expect(screen.getAllByText('Chưa đo')).toHaveLength(2)
@@ -67,8 +67,8 @@ it('đổi lọc tại chỗ giữ dạng bảng, báo lỗi ngay tại danh sá
     .mockRejectedValueOnce(new Error())
     .mockResolvedValueOnce(aiFor(data, '7d', 'failed'))
     .mockRejectedValueOnce(new Error())
-  const router = createMemoryRouter([{ path: '/workspace/admin/ai', element: <AdminAi /> }], {
-    initialEntries: ['/workspace/admin/ai'],
+  const router = createMemoryRouter([{ path: '/admin/ai', element: <AdminAi /> }], {
+    initialEntries: ['/admin/ai'],
   })
   render(<RouterProvider router={router} />)
   fireEvent.click(await screen.findByText('Xem dạng bảng'))

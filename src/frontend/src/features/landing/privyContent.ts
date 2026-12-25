@@ -134,6 +134,7 @@ export const invitation = {
   emphasis: 'Tìm hiểu tác động.',
   body: 'Butterflynomics đang được phát triển. Bạn có thể tạo tài khoản hoặc xem bản phân tích minh họa.',
   signedIn: 'Mở không gian làm việc của bạn hoặc quay lại xem bản phân tích minh họa.',
+  signedInAdmin: 'Mở trang quản trị hoặc quay lại xem bản phân tích minh họa.',
 }
 
 /** Dấu hỏi giữ đúng trạng thái suy đoán của hàng trong bảng mẫu. */
@@ -274,6 +275,7 @@ const en: typeof vi = {
     emphasis: 'Trace the impact.',
     body: 'Butterflynomics is in development. You can create an account or explore the sample analysis.',
     signedIn: 'Open your workspace or revisit the sample analysis.',
+    signedInAdmin: 'Open the admin console or revisit the sample analysis.',
   },
 }
 

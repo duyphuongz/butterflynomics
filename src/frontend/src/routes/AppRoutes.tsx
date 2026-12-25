@@ -4,7 +4,7 @@ import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { Signup } from '@/pages/Signup'
-import { GuestOnly, RequireAuth } from './guards'
+import { GuestOnly, RequireAdmin, RequireUser } from './guards'
 import { RouteLoading } from './RouteLoading'
 
 export const routes: RouteObject[] = [
@@ -41,7 +41,7 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RequireAuth />,
+    element: <RequireUser />,
     children: [
       {
         // Layout route: khung workspace bọc các trang con.
@@ -55,66 +55,6 @@ export const routes: RouteObject[] = [
             index: true,
             lazy: async () => ({
               Component: (await import('@/pages/WorkspaceOverview')).WorkspaceOverview,
-            }),
-          },
-          {
-            path: ROUTES.admin,
-            lazy: async () => ({
-              Component: (await import('@/pages/AdminOverview')).AdminOverview,
-            }),
-          },
-          {
-            path: ROUTES.adminAi,
-            lazy: async () => ({ Component: (await import('@/pages/AdminAi')).AdminAi }),
-          },
-          {
-            path: ROUTES.adminLive,
-            lazy: async () => ({ Component: (await import('@/pages/AdminLive')).AdminLive }),
-          },
-          {
-            path: ROUTES.adminGuide,
-            lazy: async () => ({ Component: (await import('@/pages/AdminGuide')).AdminGuide }),
-          },
-          {
-            path: ROUTES.adminGuideTask,
-            lazy: async () => ({
-              Component: (await import('@/pages/AdminGuideTask')).AdminGuideTask,
-            }),
-          },
-          {
-            path: ROUTES.adminGraph,
-            lazy: async () => ({ Component: (await import('@/pages/AdminGraph')).AdminGraphPage }),
-          },
-          {
-            path: ROUTES.adminApi,
-            lazy: async () => ({ Component: (await import('@/pages/AdminApi')).AdminApi }),
-          },
-          {
-            path: ROUTES.adminCosts,
-            lazy: async () => ({ Component: (await import('@/pages/AdminCosts')).AdminCostsPage }),
-          },
-          {
-            path: ROUTES.adminPrices,
-            lazy: async () => ({ Component: (await import('@/pages/AdminPrices')).AdminPrices }),
-          },
-          {
-            path: ROUTES.adminBudget,
-            lazy: async () => ({ Component: (await import('@/pages/AdminBudget')).AdminBudget }),
-          },
-          {
-            path: ROUTES.adminProvider,
-            lazy: async () => ({
-              Component: (await import('@/pages/AdminProvider')).AdminProvider,
-            }),
-          },
-          {
-            path: ROUTES.adminNode,
-            lazy: async () => ({ Component: (await import('@/pages/AdminNode')).AdminNode }),
-          },
-          {
-            path: ROUTES.adminAnalysis,
-            lazy: async () => ({
-              Component: (await import('@/pages/AdminAnalysis')).AdminAnalysis,
             }),
           },
           {
@@ -175,6 +115,91 @@ export const routes: RouteObject[] = [
           },
           {
             path: ROUTES.workspaceSettings,
+            lazy: async () => ({
+              Component: (await import('@/pages/WorkspaceSettings')).WorkspaceSettings,
+            }),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireAdmin />,
+    children: [
+      {
+        // Khu quản trị dùng chung khung với workspace, menu riêng theo vai trò (app-shared.tsx).
+        path: ROUTES.admin,
+        HydrateFallback: RouteLoading,
+        lazy: async () => ({ Component: (await import('@/pages/Workspace')).Workspace }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/pages/AdminOverview')).AdminOverview,
+            }),
+          },
+          {
+            path: ROUTES.adminAi,
+            lazy: async () => ({ Component: (await import('@/pages/AdminAi')).AdminAi }),
+          },
+          {
+            path: ROUTES.adminLive,
+            lazy: async () => ({ Component: (await import('@/pages/AdminLive')).AdminLive }),
+          },
+          {
+            path: ROUTES.adminGuide,
+            lazy: async () => ({ Component: (await import('@/pages/AdminGuide')).AdminGuide }),
+          },
+          {
+            path: ROUTES.adminGuideTask,
+            lazy: async () => ({
+              Component: (await import('@/pages/AdminGuideTask')).AdminGuideTask,
+            }),
+          },
+          {
+            path: ROUTES.adminGraph,
+            lazy: async () => ({ Component: (await import('@/pages/AdminGraph')).AdminGraphPage }),
+          },
+          {
+            path: ROUTES.adminApi,
+            lazy: async () => ({ Component: (await import('@/pages/AdminApi')).AdminApi }),
+          },
+          {
+            path: ROUTES.adminCosts,
+            lazy: async () => ({ Component: (await import('@/pages/AdminCosts')).AdminCostsPage }),
+          },
+          {
+            path: ROUTES.adminPrices,
+            lazy: async () => ({ Component: (await import('@/pages/AdminPrices')).AdminPrices }),
+          },
+          {
+            path: ROUTES.adminBudget,
+            lazy: async () => ({ Component: (await import('@/pages/AdminBudget')).AdminBudget }),
+          },
+          {
+            path: ROUTES.adminProvider,
+            lazy: async () => ({
+              Component: (await import('@/pages/AdminProvider')).AdminProvider,
+            }),
+          },
+          {
+            path: ROUTES.adminNode,
+            lazy: async () => ({ Component: (await import('@/pages/AdminNode')).AdminNode }),
+          },
+          {
+            path: ROUTES.adminAnalysis,
+            lazy: async () => ({
+              Component: (await import('@/pages/AdminAnalysis')).AdminAnalysis,
+            }),
+          },
+          {
+            path: ROUTES.adminAccount,
+            lazy: async () => ({
+              Component: (await import('@/pages/WorkspaceAccount')).WorkspaceAccount,
+            }),
+          },
+          {
+            path: ROUTES.adminSettings,
             lazy: async () => ({
               Component: (await import('@/pages/WorkspaceSettings')).WorkspaceSettings,
             }),

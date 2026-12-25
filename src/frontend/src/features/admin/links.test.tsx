@@ -28,15 +28,15 @@ afterEach(() => {
 })
 
 it.each([
-  '/workspace/admin',
-  '/workspace/admin/ai',
-  '/workspace/admin/graph',
-  '/workspace/admin/api',
-  '/workspace/admin/costs',
-  '/workspace/admin/costs/budget',
-  '/workspace/admin/costs/prices',
-  '/workspace/admin/guide',
-  '/workspace/admin/live',
+  '/admin',
+  '/admin/ai',
+  '/admin/graph',
+  '/admin/api',
+  '/admin/costs',
+  '/admin/costs/budget',
+  '/admin/costs/prices',
+  '/admin/guide',
+  '/admin/live',
 ])('các liên kết nội bộ trên %s khớp route thật', async (path) => {
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => handleMockRequest(url, init))
   await signIn(ADMIN_ACCOUNT.email, ADMIN_ACCOUNT.password, false)

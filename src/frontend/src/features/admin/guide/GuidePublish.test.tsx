@@ -37,10 +37,10 @@ afterEach(() => localStorage.clear())
 function open(slug = 'write') {
   const router = createMemoryRouter(
     [
-      { path: '/workspace/admin/guide', element: <p>danh sách</p> },
-      { path: '/workspace/admin/guide/:task', element: <GuidePage slug={slug} /> },
+      { path: '/admin/guide', element: <p>danh sách</p> },
+      { path: '/admin/guide/:task', element: <GuidePage slug={slug} /> },
     ],
-    { initialEntries: ['/workspace/admin/guide/' + slug] },
+    { initialEntries: ['/admin/guide/' + slug] },
   )
   render(<RouterProvider router={router} />)
   return router
@@ -204,7 +204,7 @@ it('hết ngân sách thì không thử được và có link; lưu lỗi thì g
   expect(alert).toHaveTextContent('Đã hết ngân sách')
   expect(within(alert).getByRole('link', { name: 'Xem ngân sách' })).toHaveAttribute(
     'href',
-    '/workspace/admin/costs/budget',
+    '/admin/costs/budget',
   )
   localStorage.removeItem('bfn.mock.guide')
   await userEvent.click(runButtons()[0])
@@ -229,7 +229,7 @@ it('đang sửa thì rời trang vẫn hỏi, lưu xong thì không hỏi', asyn
   await screen.findByText(/Đang dùng phiên bản 8\./)
   await userEvent.click(screen.getByRole('link', { name: 'Hướng dẫn AI' }))
   await screen.findByText('danh sách')
-  expect(router.state.location.pathname).toBe('/workspace/admin/guide')
+  expect(router.state.location.pathname).toBe('/admin/guide')
 })
 
 it('bài tự dán: dưới 200 ký tự thì báo lỗi và đưa focus về ô', async () => {

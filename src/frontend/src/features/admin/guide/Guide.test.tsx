@@ -31,10 +31,10 @@ function ready() {
 function open(slug = 'write') {
   const router = createMemoryRouter(
     [
-      { path: '/workspace/admin/guide', element: <p>danh sách</p> },
-      { path: '/workspace/admin/guide/:task', element: <GuidePage slug={slug} /> },
+      { path: '/admin/guide', element: <p>danh sách</p> },
+      { path: '/admin/guide/:task', element: <GuidePage slug={slug} /> },
     ],
-    { initialEntries: ['/workspace/admin/guide/' + slug] },
+    { initialEntries: ['/admin/guide/' + slug] },
   )
   render(<RouterProvider router={router} />)
   return router
@@ -53,7 +53,7 @@ it('danh sách ba việc có phiên bản, chất lượng, lần đổi cuối 
   expect(within(table).getAllByRole('row')).toHaveLength(4)
   expect(within(table).getByRole('link', { name: 'Viết báo cáo' })).toHaveAttribute(
     'href',
-    '/workspace/admin/guide/write',
+    '/admin/guide/write',
   )
   expect(table).toHaveTextContent('Phiên bản 7')
   expect(table).toHaveTextContent('92.7% câu có trích dẫn')
@@ -208,7 +208,7 @@ it('rời trang khi đang sửa thì hỏi, ở lại giữ nguyên chữ', asyn
     within(screen.getByRole('dialog')).getByRole('button', { name: 'Bỏ thay đổi' }),
   )
   await screen.findByText('danh sách')
-  expect(router.state.location.pathname).toBe('/workspace/admin/guide')
+  expect(router.state.location.pathname).toBe('/admin/guide')
 })
 
 it('việc lạ không gọi API; lỗi tải có nút thử lại', async () => {

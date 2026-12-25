@@ -33,6 +33,7 @@ export function NavUser() {
   const navigate = useNavigate()
   const location = useLocation()
   const email = session.status === 'authenticated' ? session.user.email : ''
+  const admin = session.status === 'authenticated' && session.user.role === 'ADMIN'
 
   // Về trang chủ trước rồi mới xóa phiên: nếu xóa trước, RequireAuth sẽ kịp
   // chuyển sang trang đăng nhập (kèm next) thay vì về trang chủ.
@@ -67,7 +68,7 @@ export function NavUser() {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link to={ROUTES.workspaceAccount}>
+            <Link to={admin ? ROUTES.adminAccount : ROUTES.workspaceAccount}>
               <UserIcon />
               {workspace.userMenu.account}
             </Link>
@@ -97,13 +98,17 @@ export function NavUser() {
                 {mock.training}
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <CreditCardIcon />
-                {mock.subscription}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+            {!admin && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <CreditCardIcon />
+                    {mock.subscription}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </>
+            )}
           </>
         )}
         <DropdownMenuSeparator />

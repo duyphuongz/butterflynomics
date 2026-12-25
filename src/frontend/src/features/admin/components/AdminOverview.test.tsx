@@ -16,7 +16,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function open(path = '/workspace/admin') {
+function open(path = '/admin') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <AdminOverview />
@@ -38,11 +38,11 @@ it('mở lỗi mới nhất đúng job, chuyển focus và đóng bằng bàn ph
   await user.click(screen.getByRole('button', { name: 'LLM_RATE_LIMIT' }))
   expect(screen.getByRole('link', { name: 'Xem bài lỗi' })).toHaveAttribute(
     'href',
-    '/workspace/admin/analyses/an-7fd',
+    '/admin/analyses/an-7fd',
   )
   expect(screen.getByRole('link', { name: 'Xem các bài lỗi' })).toHaveAttribute(
     'href',
-    '/workspace/admin/ai?range=7d&filter=failed',
+    '/admin/ai?range=7d&filter=failed',
   )
 })
 
@@ -55,13 +55,13 @@ it('nhiều công ty lệch thì mở Đồ thị thay vì chọn công ty đầ
   open()
   expect(await screen.findByRole('link', { name: 'Xem trong đồ thị' })).toHaveAttribute(
     'href',
-    '/workspace/admin/graph',
+    '/admin/graph',
   )
 })
 
 it('lấy kỳ từ URL, bảng có cả 24 giờ và giữ chi phí tháng', async () => {
   request.mockResolvedValue(metricsFor(data, '24h'))
-  open('/workspace/admin?range=24h')
+  open('/admin?range=24h')
   fireEvent.click(await screen.findByText('Xem dạng bảng'))
   expect(request).toHaveBeenCalledWith('24h')
   const table = within(screen.getByRole('table', { name: 'Chi phí LLM tính bằng USD' }))

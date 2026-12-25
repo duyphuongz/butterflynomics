@@ -110,6 +110,10 @@ function missingFields(body: Record<string, string>, fields: string[]): FieldIss
 
 /* ── Xử lý từng endpoint ── */
 
+/** Bài, lượt dùng, gói và hóa đơn: chỉ vai trò USER. */
+const USER_ONLY =
+  /^\/api\/(analyses|me\/(quota|analyses|ledger-results|milestones|usage|billing|invoices))(\/|$)/
+
 /**
  * Trả lời một request tới /api/* như backend thật. Tách riêng để test không cần fetch.
  * `target` là đường dẫn, có thể kèm query (vd /api/me/analyses?limit=5).
@@ -195,6 +199,11 @@ export function handleMockRequest(target: string, init: RequestInit = {}): Respo
       readUsers().map((u) => (u.email === user.email ? { ...u, password: body.newPassword } : u)),
     )
     return ok(null)
+  }
+
+  // Quản trị viên không dùng chức năng của người dùng (spec 020). Backend thật cũng phải chặn.
+  if (USER_ONLY.test(path) && authenticatedUser(init)?.role === 'ADMIN') {
+    return fail(403, 'FORBIDDEN', 'Access denied')
   }
 
   // Trang Tổng quan: quota, phân tích, tin nóng, sổ dự đoán, mốc sắp tới.

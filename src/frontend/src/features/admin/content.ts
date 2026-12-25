@@ -141,7 +141,7 @@ const vi = {
   collapse: 'Thu gọn',
   expand: 'Xem tất cả',
 
-  group: 'Quản trị',
+  menu: { monitor: 'Theo dõi', configure: 'Cấu hình', spending: 'Chi phí' },
   overview: 'Tổng quan hệ thống',
   range: 'Khoảng thời gian',
   ranges: { '24h': '24 giờ', '7d': '7 ngày', '30d': '30 ngày' },
@@ -475,7 +475,7 @@ const en: typeof vi = {
   collapse: 'Show less',
   expand: 'View all',
 
-  group: 'Administration',
+  menu: { monitor: 'Monitoring', configure: 'Configuration', spending: 'Costs' },
   overview: 'System overview',
   range: 'Time range',
   ranges: { '24h': '24 hours', '7d': '7 days', '30d': '30 days' },

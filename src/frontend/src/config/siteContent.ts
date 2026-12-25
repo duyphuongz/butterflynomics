@@ -21,6 +21,7 @@ export const nav = {
   login: { href: ROUTES.login, label: 'Đăng nhập' },
   signup: { href: ROUTES.signup, label: 'Đăng ký' },
   workspace: { href: ROUTES.workspace, label: 'Không gian làm việc' },
+  admin: { href: ROUTES.admin, label: 'Trang quản trị' },
   homeLabel: 'Butterflynomics, về trang chủ',
 }
 
@@ -113,6 +114,7 @@ const en: typeof vi = {
     login: { href: ROUTES.login, label: 'Sign in' },
     signup: { href: ROUTES.signup, label: 'Sign up' },
     workspace: { href: ROUTES.workspace, label: 'Workspace' },
+    admin: { href: ROUTES.admin, label: 'Admin console' },
     homeLabel: 'Butterflynomics, back to home',
   },
   footer: {

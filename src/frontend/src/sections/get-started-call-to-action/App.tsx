@@ -6,7 +6,13 @@ import bottom from './border-bottom.png'
 
 export default function GetStarted() {
   const { invitation, intro } = useLandingContent()
-  const { status } = useSession()
+  const session = useSession()
+  const body =
+    session.status !== 'authenticated'
+      ? invitation.body
+      : session.user.role === 'ADMIN'
+        ? invitation.signedInAdmin
+        : invitation.signedIn
   return (
     <section className="get-started" id="bat-dau" aria-labelledby="cta-heading">
       <div className="pattern pattern-top" aria-hidden="true">
@@ -20,7 +26,7 @@ export default function GetStarted() {
               <br />
               <span>{invitation.emphasis}</span>
             </h2>
-            <p>{status === 'authenticated' ? invitation.signedIn : invitation.body}</p>
+            <p>{body}</p>
           </div>
           <div className="cta-actions">
             <AccountLink className="button primary" />

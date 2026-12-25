@@ -45,10 +45,10 @@ afterEach(() => {
 async function open() {
   const router = createMemoryRouter(
     [
-      { path: '/workspace/admin/costs/budget', element: <BudgetPage /> },
-      { path: '/workspace/admin/costs', element: <p>Trang chi phí</p> },
+      { path: '/admin/costs/budget', element: <BudgetPage /> },
+      { path: '/admin/costs', element: <p>Trang chi phí</p> },
     ],
-    { initialEntries: ['/workspace/admin/costs/budget'] },
+    { initialEntries: ['/admin/costs/budget'] },
   )
   render(<RouterProvider router={router} />)
   await screen.findByLabelText('Ngân sách mỗi tháng')

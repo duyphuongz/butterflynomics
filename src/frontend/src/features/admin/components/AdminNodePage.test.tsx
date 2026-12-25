@@ -29,7 +29,7 @@ it('lỗi tải cho thử lại, mã lạ có lối về Đồ thị', async () 
   expect(screen.getByRole('status')).toBeInTheDocument()
   fireEvent.click(await screen.findByText('Thử lại'))
   await screen.findByText('Không tìm thấy đối tượng')
-  expect(screen.getByRole('link')).toHaveAttribute('href', '/workspace/admin/graph')
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/admin/graph')
   expect(screen.queryByRole('table')).toBeNull()
 })
 

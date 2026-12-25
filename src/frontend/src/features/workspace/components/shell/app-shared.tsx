@@ -28,7 +28,7 @@ import { plansContent } from '@/features/billing/components/plans/content'
 import { ROUTES } from '@/config/appConfig'
 import { workspaceContent } from '@/features/workspace/content'
 import { mapContent } from '@/features/workspace/mapContent'
-import { useLanguage } from '@/hooks/useLanguage'
+import { useLanguage, type Language } from '@/hooks/useLanguage'
 import { ledgerContent } from '@/features/ledger/content'
 import { validationContent } from '@/features/validation/content'
 
@@ -45,26 +45,16 @@ export type SidebarNavGroup = {
   items: SidebarNavItem[]
 }
 
-function buildNavigation(
-  { workspace }: typeof workspaceContent.vi,
-  admin?: typeof adminContent.vi,
-  costsTitle?: string,
-  mapTitle?: string,
-  guideTitle?: string,
-  billingTitle?: string,
-  budgetTitle?: string,
-  scenarioTitle?: string,
-  plansTitle?: string,
-  pricesTitle?: string,
-  liveTitle?: string,
-  usageTitle?: string,
-  invoicesTitle?: string,
-) {
-  /**
-   * Menu của thanh bên, chỉ đặt link tới trang đã có.
-   * Thêm trang mới: thêm route trong AppRoutes, rồi thêm một mục ở đây.
-   */
-  const navGroups: SidebarNavGroup[] = [
+/**
+ * Menu của thanh bên, chỉ đặt link tới trang đã có. Mỗi vai trò một menu riêng, không trộn.
+ * Thêm trang mới: thêm route trong AppRoutes, rồi thêm một mục vào menu của vai trò đó.
+ */
+function userNavigation(language: Language): SidebarNavGroup[] {
+  const { workspace } = workspaceContent[language]
+  const map = mapContent[language]
+  const ledger = ledgerContent[language]
+  const invoices = language === 'vi' ? 'Hóa đơn và thanh toán' : 'Invoices and payment'
+  return [
     {
       items: [
         {
@@ -73,9 +63,25 @@ function buildNavigation(
           icon: <LayoutGridIcon />,
           details: [
             { path: ROUTES.workspaceAnalysis, title: workspace.analysis.page },
-            { path: ROUTES.workspaceAnalysisMap, title: mapTitle },
-            { path: ROUTES.workspaceAnalysisScenario, title: scenarioTitle },
+            { path: ROUTES.workspaceAnalysisMap, title: map.map },
+            { path: ROUTES.workspaceAnalysisScenario, title: map.scenario },
           ],
+        },
+      ],
+    },
+    {
+      label: ledger.group,
+      items: [
+        {
+          title: ledger.title,
+          path: ROUTES.ledger,
+          icon: <ListChecksIcon />,
+          details: [{ path: ROUTES.ledgerAnalysis }],
+        },
+        {
+          title: validationContent[language].title,
+          path: ROUTES.validation,
+          icon: <ScaleIcon />,
         },
       ],
     },
@@ -85,26 +91,30 @@ function buildNavigation(
         { title: workspace.nav.account, path: ROUTES.workspaceAccount, icon: <UserIcon /> },
         { title: workspace.nav.settings, path: ROUTES.workspaceSettings, icon: <Settings2Icon /> },
         {
-          title: billingTitle ?? '',
+          title: billingContent[language].title,
           path: ROUTES.billing,
           icon: <CreditCardIcon />,
           details: [
-            { path: ROUTES.billingUsage, title: usageTitle },
-            { path: ROUTES.billingPlans, title: plansTitle },
-            { path: ROUTES.billingInvoices, title: invoicesTitle },
-            { path: ROUTES.billingInvoice, title: invoicesTitle },
+            { path: ROUTES.billingUsage, title: usageContent[language].tab },
+            { path: ROUTES.billingPlans, title: plansContent[language].tab },
+            { path: ROUTES.billingInvoices, title: invoices },
+            { path: ROUTES.billingInvoice, title: invoices },
           ],
         },
       ],
     },
   ]
+}
 
-  if (admin)
-    navGroups.push({
-      label: admin.group,
+function adminNavigation(language: Language): SidebarNavGroup[] {
+  const { nav } = workspaceContent[language].workspace
+  const admin = adminContent[language]
+  return [
+    {
+      label: admin.menu.monitor,
       items: [
         { title: admin.overview, path: ROUTES.admin, icon: <GaugeIcon /> },
-        { title: liveTitle ?? '', path: ROUTES.adminLive, icon: <ActivityIcon /> },
+        { title: liveContent[language].title, path: ROUTES.adminLive, icon: <ActivityIcon /> },
         {
           title: admin.ai,
           path: ROUTES.adminAi,
@@ -112,16 +122,21 @@ function buildNavigation(
           details: [{ path: ROUTES.adminAnalysis, title: admin.jobTypes.ANALYZE }],
         },
         {
-          title: guideTitle ?? '',
-          path: ROUTES.adminGuide,
-          icon: <MessageSquareTextIcon />,
-          details: [{ path: ROUTES.adminGuideTask }],
-        },
-        {
           title: admin.graph,
           path: ROUTES.adminGraph,
           icon: <WaypointsIcon />,
           details: [{ path: ROUTES.adminNode, title: admin.entity }],
+        },
+      ],
+    },
+    {
+      label: admin.menu.configure,
+      items: [
+        {
+          title: guideContent[language].title,
+          path: ROUTES.adminGuide,
+          icon: <MessageSquareTextIcon />,
+          details: [{ path: ROUTES.adminGuideTask }],
         },
         {
           title: admin.api,
@@ -129,21 +144,30 @@ function buildNavigation(
           icon: <KeyRoundIcon />,
           details: [{ path: ROUTES.adminProvider, title: admin.provider }],
         },
+      ],
+    },
+    {
+      label: admin.menu.spending,
+      items: [
         {
-          title: costsTitle ?? '',
+          title: costsContent[language].title,
           path: ROUTES.adminCosts,
           icon: <BarChart3Icon />,
           details: [
-            { path: ROUTES.adminBudget, title: budgetTitle },
-            { path: ROUTES.adminPrices, title: pricesTitle },
+            { path: ROUTES.adminBudget, title: budgetTitle[language] },
+            { path: ROUTES.adminPrices, title: pricesContent[language].title },
           ],
         },
       ],
-    })
-
-  /** Danh sách phẳng mọi mục, để header tìm tiêu đề trang hiện tại cho breadcrumb. */
-  const navLinks = navGroups.flatMap((group) => group.items)
-  return { navGroups, navLinks }
+    },
+    {
+      label: nav.personalGroup,
+      items: [
+        { title: nav.account, path: ROUTES.adminAccount, icon: <UserIcon /> },
+        { title: nav.settings, path: ROUTES.adminSettings, icon: <Settings2Icon /> },
+      ],
+    },
+  ]
 }
 
 export function currentPage(items: SidebarNavItem[], pathname: string) {
@@ -159,36 +183,7 @@ export function useNavigation(pathname: string) {
   const language = useLanguage()
   const session = useSession()
   const admin = session.status === 'authenticated' && session.user.role === 'ADMIN'
-  const nav = buildNavigation(
-    workspaceContent[language],
-    admin ? adminContent[language] : undefined,
-    costsContent[language].title,
-    mapContent[language].map,
-    guideContent[language].title,
-    billingContent[language].title,
-    budgetTitle[language],
-    mapContent[language].scenario,
-    plansContent[language].tab,
-    pricesContent[language].title,
-    liveContent[language].title,
-    usageContent[language].tab,
-    language === 'vi' ? 'Hóa đơn và thanh toán' : 'Invoices and payment',
-  )
-  const ledger = ledgerContent[language]
-  const ledgerItem = {
-    title: ledger.title,
-    path: ROUTES.ledger,
-    icon: <ListChecksIcon />,
-    details: [{ path: ROUTES.ledgerAnalysis }],
-  }
-  nav.navGroups.splice(1, 0, { label: ledger.group, items: [ledgerItem] })
-  nav.navLinks.push(ledgerItem)
-  const validationItem = {
-    title: validationContent[language].title,
-    path: ROUTES.validation,
-    icon: <ScaleIcon />,
-  }
-  nav.navGroups[1].items.push(validationItem)
-  nav.navLinks.push(validationItem)
-  return { ...nav, page: currentPage(nav.navLinks, pathname) }
+  const navGroups = admin ? adminNavigation(language) : userNavigation(language)
+  const items = navGroups.flatMap((group) => group.items)
+  return { navGroups, page: currentPage(items, pathname) }
 }

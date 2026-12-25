@@ -21,6 +21,7 @@ beforeAll(async () => {
     import('@/pages/Ledger'),
     import('@/pages/LedgerAnalysis'),
     import('@/pages/Workspace'),
+    import('@/pages/WorkspaceOverview'),
     import('@/pages/WorkspaceAnalysis'),
   ])
 })

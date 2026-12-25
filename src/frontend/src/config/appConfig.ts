@@ -10,20 +10,24 @@ export const ROUTES = {
   ledger: '/ledger',
   ledgerAnalysis: '/ledger/:analysisId',
   validation: '/validation',
+  /** Khu của người dùng: mọi đường dẫn /workspace/** chỉ dành cho vai trò USER. */
   workspace: '/workspace',
-  admin: '/workspace/admin',
-  adminAi: '/workspace/admin/ai',
-  adminLive: '/workspace/admin/live',
-  adminGuide: '/workspace/admin/guide',
-  adminGuideTask: '/workspace/admin/guide/:task',
-  adminAnalysis: '/workspace/admin/analyses/:analysisId',
-  adminGraph: '/workspace/admin/graph',
-  adminNode: '/workspace/admin/graph/:nodeId',
-  adminApi: '/workspace/admin/api',
-  adminProvider: '/workspace/admin/api/:provider',
-  adminCosts: '/workspace/admin/costs',
-  adminBudget: '/workspace/admin/costs/budget',
-  adminPrices: '/workspace/admin/costs/prices',
+  /** Khu của quản trị viên: mọi đường dẫn /admin/** chỉ dành cho vai trò ADMIN. */
+  admin: '/admin',
+  adminAccount: '/admin/account',
+  adminSettings: '/admin/settings',
+  adminAi: '/admin/ai',
+  adminLive: '/admin/live',
+  adminGuide: '/admin/guide',
+  adminGuideTask: '/admin/guide/:task',
+  adminAnalysis: '/admin/analyses/:analysisId',
+  adminGraph: '/admin/graph',
+  adminNode: '/admin/graph/:nodeId',
+  adminApi: '/admin/api',
+  adminProvider: '/admin/api/:provider',
+  adminCosts: '/admin/costs',
+  adminBudget: '/admin/costs/budget',
+  adminPrices: '/admin/costs/prices',
   workspaceAnalysis: '/workspace/analyses/:analysisId',
   workspaceAnalysisMap: '/workspace/analyses/:analysisId/map',
   workspaceAnalysisScenario: '/workspace/analyses/:analysisId/scenario',
@@ -37,6 +41,10 @@ export const ROUTES = {
   /** Trang cổng thanh toán giả lập, chỉ đăng ký ở chế độ mock. */
   mockCheckout: '/mock-checkout/:sessionId',
 } as const
+
+/** Trang đầu tiên của từng vai trò, cũng là nơi về sau khi đăng nhập. */
+export const homeOf = (role: 'USER' | 'ADMIN') =>
+  role === 'ADMIN' ? ROUTES.admin : ROUTES.workspace
 
 export function billingInvoicePath(id: string) {
   return ROUTES.billingInvoice.replace(':id', encodeURIComponent(id))

@@ -9,7 +9,7 @@ import type {
 
 export const guideTasks: GuideTask[] = ['EXTRACT_EVENT', 'WRITE_REPORT', 'HOT_SUMMARY']
 
-/** Đoạn cuối của URL /workspace/admin/guide/:task, theo bản mẫu. */
+/** Đoạn cuối của URL /admin/guide/:task, theo bản mẫu. */
 export const taskSlugs: Record<GuideTask, string> = {
   EXTRACT_EVENT: 'extract',
   WRITE_REPORT: 'write',

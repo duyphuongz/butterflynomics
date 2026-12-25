@@ -49,6 +49,8 @@ export const adminPages = {
   adminCosts: true,
   adminBudget: true,
   adminPrices: true,
+  adminAccount: true,
+  adminSettings: true,
 } satisfies Record<Extract<keyof typeof ROUTES, `admin${string}`>, boolean>
 
 function DetailLink({ to, node, children }: { to: string; node: boolean; children: ReactNode }) {

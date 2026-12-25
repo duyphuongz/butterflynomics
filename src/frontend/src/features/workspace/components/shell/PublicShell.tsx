@@ -9,6 +9,8 @@ import { Languages, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ROUTES } from '@/config/appConfig'
+import { useSiteContent } from '@/config/siteContent'
+import { useSession } from '@/features/auth'
 import { useLedgerContent } from '@/features/ledger/content'
 import { validationContent } from '@/features/validation/content'
 import { ThemeHotkey } from './theme-provider'
@@ -19,7 +21,7 @@ const NAV_LINK =
   'text-ink-muted aria-[current=page]:bg-(--panel-strong) aria-[current=page]:font-semibold aria-[current=page]:text-foreground'
 
 /**
- * Khung của khách ở các trang công khai. Tự cấp những thứ AppShell cấp cho trang con:
+ * Khung của khách và quản trị viên ở các trang công khai. Tự cấp những thứ AppShell cấp cho trang con:
  * lớp app-workspace, vùng cuộn .workspace-scroll, TooltipProvider, font Geist và thẻ <main>.
  */
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -27,6 +29,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
   const t = useLedgerContent()
   const { pathname, search } = useLocation()
   const { resolvedTheme, setTheme } = useTheme()
+  const { nav } = useSiteContent()
+  const admin = useSession().status === 'authenticated'
   const pages = [
     [ROUTES.ledger, t.title],
     [ROUTES.validation, validationContent[language].title],
@@ -75,9 +79,13 @@ export function PublicShell({ children }: { children: ReactNode }) {
               {resolvedTheme === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
             </Button>
             <Button asChild size="sm">
-              <Link to={`${ROUTES.login}?next=${encodeURIComponent(pathname + search)}`}>
-                {t.login}
-              </Link>
+              {admin ? (
+                <Link to={nav.admin.href}>{nav.admin.label}</Link>
+              ) : (
+                <Link to={`${ROUTES.login}?next=${encodeURIComponent(pathname + search)}`}>
+                  {t.login}
+                </Link>
+              )}
             </Button>
           </div>
         </header>

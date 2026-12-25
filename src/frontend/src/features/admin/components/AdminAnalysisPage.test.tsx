@@ -40,17 +40,14 @@ it('chọn bước cuối, dùng bàn phím xem đối tượng và câu chưa d
   expect(screen.getByText('0.62')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Linh kiện điện tử' })).toHaveAttribute(
     'href',
-    '/workspace/admin/graph/linh-kien',
+    '/admin/graph/linh-kien',
   )
   await user.keyboard('{Tab} ')
   expect(screen.getByRole('link', { name: 'Công ty C' })).toHaveAttribute(
     'href',
-    '/workspace/admin/graph/cong-ty-c',
+    '/admin/graph/cong-ty-c',
   )
-  expect(screen.getByRole('link', { name: 'Hệ thống AI' })).toHaveAttribute(
-    'href',
-    '/workspace/admin/ai',
-  )
+  expect(screen.getByRole('link', { name: 'Hệ thống AI' })).toHaveAttribute('href', '/admin/ai')
 })
 
 it('bài người dùng chỉ có số đo ở cả năm bước', async () => {
@@ -88,7 +85,7 @@ it('thử lại sau lỗi lần đầu, mã không có trả thông báo riêng 
   fireEvent.click(await screen.findByText('Thử lại'))
   await screen.findByText('Không tìm thấy phân tích')
   expect(screen.queryByText('Thử lại')).toBeNull()
-  expect(screen.getByRole('link')).toHaveAttribute('href', '/workspace/admin/ai')
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/admin/ai')
 })
 
 it.each(['an-7fe', 'an-7fd'])(
