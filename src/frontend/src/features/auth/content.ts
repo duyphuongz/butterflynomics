@@ -72,8 +72,9 @@ export const signup = {
 /** Chỉ hiện ở chế độ mock (pnpm dev:mock): không có backend thật. */
 export const mockNotice = {
   title: 'Chế độ mock: dữ liệu giả, không có máy chủ',
-  body: 'Đăng nhập bằng tài khoản thử dưới đây, hoặc đăng ký tài khoản mới (chỉ lưu trong trình duyệt này).',
-  emailLabel: 'Email',
+  body: 'Đăng nhập bằng một trong hai tài khoản thử dưới đây, hoặc đăng ký tài khoản mới (chỉ lưu trong trình duyệt này).',
+  user: 'Người dùng',
+  admin: 'Quản trị viên',
   passwordLabel: 'Mật khẩu',
 }
 
@@ -144,8 +145,9 @@ const en: typeof vi = {
   },
   mockNotice: {
     title: 'Demo mode with sample data',
-    body: 'Sign in with the test account below or create an account. Data stays in this browser and is not sent to a server.',
-    emailLabel: 'Email',
+    body: 'Sign in with either test account below or create an account. Data stays in this browser and is not sent to a server.',
+    user: 'User',
+    admin: 'Administrator',
     passwordLabel: 'Password',
   },
   session: { pending: 'Checking your session…' },

@@ -68,6 +68,13 @@ export async function signUp(email: string, password: string, confirmPassword: s
   await loadUser()
 }
 
+/** Chỉ thu hồi quyền của chính phiên đã gửi yêu cầu bị từ chối. */
+export function revokeAdminAccess(source: Session) {
+  if (session === source && session.status === 'authenticated' && session.user.role === 'ADMIN') {
+    setSession({ ...session, user: { ...session.user, role: 'USER' } })
+  }
+}
+
 /** Backend không có endpoint đăng xuất: xóa token phía client là xong. */
 export function signOut() {
   clearTokens()

@@ -9,4 +9,4 @@ export type TokenResponse = {
 }
 
 /** GET /api/me trả object trần (không bọc ApiResponse). */
-export type Me = { userId: string; email: string }
+export type Me = { userId: string; email: string; role: 'USER' | 'ADMIN' }

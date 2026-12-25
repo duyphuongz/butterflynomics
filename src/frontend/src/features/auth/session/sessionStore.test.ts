@@ -44,7 +44,7 @@ describe('bootstrapSession', () => {
     await bootstrapSession()
     expect(getSession()).toEqual({
       status: 'authenticated',
-      user: { userId: 'u1', email: 'a@b.c' },
+      user: { role: 'USER', userId: 'u1', email: 'a@b.c' },
     })
     expect(fetch.mock.calls.map(([u]) => u)).toEqual(['/api/auth/refresh', '/api/me'])
     expect(localStorage.getItem('bfn.refreshToken')).toBe('r2')

@@ -125,7 +125,7 @@ describe('SignupForm', () => {
       refreshToken: 'r',
       refreshExpiresIn: 1_209_600,
     })
-    vi.mocked(authApi.me).mockResolvedValue({ userId: 'u1', email: 'moi@vidu.com' })
+    vi.mocked(authApi.me).mockResolvedValue({ role: 'USER', userId: 'u1', email: 'moi@vidu.com' })
     renderForm()
     await fill('moi@vidu.com', 'Abc!2345', 'Abc!2345')
     await submit()

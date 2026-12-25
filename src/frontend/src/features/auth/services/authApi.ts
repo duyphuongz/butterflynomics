@@ -21,8 +21,12 @@ export function refreshTokens(refreshToken: string) {
 
 // Hai hàm sau cần đăng nhập: auth: true.
 
-export function me() {
-  return request<Me>('/me', { auth: true, raw: true })
+export async function me(): Promise<Me> {
+  const user = await request<Omit<Me, 'role'> & { role?: unknown }>('/me', {
+    auth: true,
+    raw: true,
+  })
+  return { ...user, role: user.role === 'ADMIN' ? 'ADMIN' : 'USER' }
 }
 
 export function changePassword(

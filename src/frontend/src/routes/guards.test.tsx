@@ -7,7 +7,10 @@ import { GuestOnly, RequireAuth } from './guards'
 // Điều khiển trạng thái phiên trực tiếp, không cần backend giả.
 vi.mock('@/features/auth/session/useSession', () => ({ useSession: vi.fn() }))
 const setSession = (s: Session) => vi.mocked(useSession).mockReturnValue(s)
-const USER: Session = { status: 'authenticated', user: { userId: 'u1', email: 'a@b.c' } }
+const USER: Session = {
+  status: 'authenticated',
+  user: { role: 'USER', userId: 'u1', email: 'a@b.c' },
+}
 
 function Here() {
   const { pathname, search } = useLocation()
@@ -19,7 +22,10 @@ function renderAt(path: string) {
     [
       {
         element: <RequireAuth />,
-        children: [{ path: '/workspace', element: <p>Trang riêng</p> }],
+        children: [
+          { path: '/workspace/admin/*', element: <p>Trang riêng</p> },
+          { path: '/workspace', element: <p>Trang riêng</p> },
+        ],
       },
       {
         element: <GuestOnly />,
@@ -39,6 +45,13 @@ describe('RequireAuth', () => {
     setSession({ status: 'unknown' })
     renderAt('/workspace')
     expect(screen.getByText(sessionContent.pending)).toBeInTheDocument()
+  })
+
+  it('chờ xác định phiên trên cả các đường dẫn con quản trị', () => {
+    setSession({ status: 'unknown' })
+    renderAt('/workspace/admin/analyses/x')
+    expect(screen.getByText(sessionContent.pending)).toBeInTheDocument()
+    expect(screen.queryByText('Trang riêng')).toBeNull()
   })
 
   it('anonymous: chuyển sang đăng nhập kèm next', () => {

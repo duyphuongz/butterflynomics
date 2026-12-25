@@ -23,7 +23,7 @@ const EMAIL = 'nguoi-dung@vidu.com'
 
 beforeEach(() => {
   vi.mocked(authApi.login).mockReset()
-  vi.mocked(authApi.me).mockResolvedValue({ userId: 'u1', email: EMAIL })
+  vi.mocked(authApi.me).mockResolvedValue({ role: 'USER', userId: 'u1', email: EMAIL })
 })
 
 function renderForm() {
