@@ -184,7 +184,10 @@ function Sidebar({
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
-            previousFocus.current?.focus({ preventScroll: true })
+            // Khi đã chuyển trang, giữ tiêu điểm trên tiêu đề mới.
+            if (!document.activeElement?.matches('h1[tabindex="-1"]')) {
+              previousFocus.current?.focus({ preventScroll: true })
+            }
           }}
           data-sidebar="sidebar"
           data-slot="sidebar"

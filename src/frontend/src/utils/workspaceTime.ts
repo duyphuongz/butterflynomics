@@ -46,3 +46,7 @@ export function calendarDaysUntil(date: string, now = new Date()) {
 export function shortDate(date: string) {
   return date.split('-').reverse().join('/')
 }
+
+export function fullDateTime(iso: string) {
+  return localTime(iso) + ', ' + new Date(iso).toLocaleDateString('en-GB')
+}

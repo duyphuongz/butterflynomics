@@ -37,3 +37,24 @@ describe('useResource', () => {
     vi.useRealTimers()
   })
 })
+
+it('phản hồi ghi thay dữ liệu, GET đang chạy không được ghi đè khi trả muộn', async () => {
+  let resolve!: (value: number) => void
+  const load = vi
+    .fn()
+    .mockResolvedValueOnce(1)
+    .mockImplementationOnce(
+      () =>
+        new Promise<number>((done) => {
+          resolve = done
+        }),
+    )
+  const { result } = renderHook(() => useResource<number>(load))
+  await waitFor(() => expect(result.current.data).toBe(1))
+  const apply = result.current.replace
+  act(() => result.current.reload())
+  act(() => apply(3))
+  await act(async () => resolve(2))
+  expect(result.current.data).toBe(3)
+  expect(result.current.refreshing).toBe(false)
+})

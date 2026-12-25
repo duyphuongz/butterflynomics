@@ -1,5 +1,6 @@
 // Nội dung dùng chung toàn site: nav, footer, tuyên bố giới hạn, 404.
 import { GITHUB_URL, LINKEDIN_URL, ROUTES } from '@/config/appConfig'
+import { sharedContent } from './sharedContent'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { Rich } from '@/types/content.types'
 
@@ -77,6 +78,7 @@ export const notFound = {
 }
 
 const vi = {
+  ...sharedContent.vi,
   nav,
   footer,
   LIMIT_STATEMENT,
@@ -84,6 +86,7 @@ const vi = {
   routeLoading,
   notFound,
   ui: {
+    empty: 'Chưa có dữ liệu',
     breadcrumb: 'Vị trí hiện tại',
     more: 'Thêm',
     close: 'Đóng',
@@ -94,6 +97,7 @@ const vi = {
 }
 
 const en: typeof vi = {
+  ...sharedContent.en,
   LIMIT_STATEMENT:
     'Butterflynomics is a tool for analysis and learning. It does not provide investment advice or predict stock prices.',
   SAMPLE_LABEL: '◆ Illustrative example, not real data',
@@ -155,6 +159,7 @@ const en: typeof vi = {
     home: 'Back to home',
   },
   ui: {
+    empty: 'No data yet',
     breadcrumb: 'Current page',
     more: 'More',
     close: 'Close',

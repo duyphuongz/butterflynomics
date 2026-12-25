@@ -267,6 +267,8 @@
 /* Giữ nguyên font và bo góc, chỉ áp dụng trong phạm vi shadcn. */
 :where(.app-workspace, .app-auth, [data-slot]) {
   --radius: 0.625rem;
+  /* Tính lại tại nơi đặt --radius để control nhỏ không kế thừa giá trị thiếu ở :root. */
+  --radius-md: calc(var(--radius) * 0.8);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   font-family: var(--font-sans);

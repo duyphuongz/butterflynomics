@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest'
-import { calendarDaysUntil, localTime, relativeTime, shortDate } from './workspaceTime'
+import {
+  calendarDaysUntil,
+  fullDateTime,
+  localTime,
+  relativeTime,
+  shortDate,
+} from './workspaceTime'
 
 it('so sánh ngày lịch tại cuối ngày theo giờ máy, qua cả mốc năm mới', () => {
   const now = new Date(2026, 11, 31, 23, 59)
@@ -15,4 +21,8 @@ it('hiện thời gian tương đối theo ngôn ngữ đang dùng', () => {
   const iso = '2026-12-15T10:00:00Z'
   expect(relativeTime(iso, 'vi', now)).toBe('2 giờ trước')
   expect(relativeTime(iso, 'en', now)).toBe('2 hours ago')
+})
+
+it('ghi giờ khóa theo giờ máy và đủ ngày tháng năm', () => {
+  expect(fullDateTime(new Date(2026, 0, 2, 0, 4).toISOString())).toBe('00:04, 02/01/2026')
 })

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 export type ResourceState<T> = {
   /** loading: chưa có dữ liệu lần nào. error: lần tải gần nhất lỗi và chưa có dữ liệu. */
@@ -31,22 +31,34 @@ export type ResourceOptions = {
 export function useResource<T>(
   load: () => Promise<T>,
   options: ResourceOptions = {},
-): ResourceState<T> {
+): ResourceState<T> & { replace: (data: T) => void } {
   const { key = '', refreshEveryMs = false } = options
   const [nonce, setNonce] = useState(0)
   const [settled, setSettled] = useState<Settled<T> | null>(null)
   const requestKey = `${key}#${nonce}`
 
+  // Phản hồi ghi đã chứa bản mới. Bỏ qua GET khởi chạy trước khi ghi.
+  const revision = useRef(0)
+  const activeKey = useRef(requestKey)
+  function replace(data: T) {
+    revision.current++
+    setSettled({ requestKey: activeKey.current, data, error: undefined })
+  }
+
   const run = useEffectEvent(() => load())
 
   useEffect(() => {
+    activeKey.current = requestKey
+    const currentRevision = revision.current
     let active = true
     run().then(
       (data) => {
-        if (active) setSettled({ requestKey, data, error: undefined })
+        if (active && currentRevision === revision.current)
+          setSettled({ requestKey, data, error: undefined })
       },
       (error: unknown) => {
-        if (active) setSettled((prev) => ({ requestKey, data: prev?.data, error }))
+        if (active && currentRevision === revision.current)
+          setSettled((prev) => ({ requestKey, data: prev?.data, error }))
       },
     )
     return () => {
@@ -67,5 +79,5 @@ export function useResource<T>(
   const error = current ? settled?.error : undefined
   const status =
     data !== undefined ? 'success' : current && error !== undefined ? 'error' : 'loading'
-  return { status, data, error, refreshing: !current && data !== undefined, reload }
+  return { status, data, error, refreshing: !current && data !== undefined, reload, replace }
 }
